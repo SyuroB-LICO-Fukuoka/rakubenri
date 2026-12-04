@@ -636,7 +636,7 @@ function kbCard(mo){const m=window.__kbMsg||'';return `<div class="card" id="kbc
  ${m}
  ${kbBm()}
  ${kbExtCard()}
- <table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
+ <style>@media(max-width:560px){#kbcard table.t,#kbcard table.t tbody,#kbcard table.t tr,#kbcard table.t th,#kbcard table.t td{display:block;width:100%!important;box-sizing:border-box}#kbcard table.t th{background:none;padding:8px 0 2px}#kbcard textarea{width:100%;box-sizing:border-box}}</style><table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>②利用日（月間状況）</th><td><textarea id="kb_ut" rows="2" style="width:100%" placeholder="かべなしの「月間状況」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_ut" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>④先月の月間状況<br><small>（曜日パターン用・なくてもよい）</small></th><td><textarea id="kb_pt" rows="1" style="width:100%" placeholder="かべなしで1つ前の月を表示して、月間状況の表を貼る"></textarea></td></tr>
@@ -701,7 +701,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='kb_auto'){
 function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
 async function abPut(k,v){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 async function abGet(k){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const q=t.objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-function abStat(msg,bad){let b=document.getElementById('abstat');if(!b){if(!document.body)return;b=document.createElement('div');b.id='abstat';b.style.cssText='position:fixed;left:8px;bottom:42px;z-index:110;padding:4px 10px;border-radius:8px;font-size:12px;box-shadow:0 1px 4px #0003';document.body.appendChild(b)}
+function abStat(msg,bad){let b=document.getElementById('abstat');if(!b){if(!document.body)return;b=document.createElement('div');b.id='abstat';b.style.cssText='position:fixed;left:8px;bottom:'+(window.innerWidth<700?84:42)+'px;max-width:calc(100vw - 24px);z-index:110;padding:4px 10px;border-radius:8px;font-size:12px;box-shadow:0 1px 4px #0003';document.body.appendChild(b)}
  b.style.background=bad?'#fff3cd':'#eef3fb';b.style.color=bad?'#5a4500':'#27408b';b.textContent=msg}
 let abTimer=null;
 function abSchedule(){clearTimeout(abTimer);abTimer=setTimeout(()=>{abRun().catch(()=>{})},2500)}
