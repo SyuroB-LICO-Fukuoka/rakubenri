@@ -252,7 +252,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-05 03:00';
+const APP_VERSION='2026-12-05 03:10';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -635,6 +635,7 @@ function kbCard(mo){const m=window.__kbMsg||'';return `<div class="card" id="kbc
  <p class="note">かべなしの画面の表をコピーして貼る（またはCSVを選ぶ）と、名簿・利用日・食事・送迎・職員の勤怠が入ります。取り込み先は <b>${mo.y}年${mo.m}月</b>（上の月のタブで切り替えます）。<br>どこをコピーするか：①かべなしの「利用者」一覧 ②「月間状況」の表 ③「スタッフ → 勤怠」の表。表の上で、ドラッグして全体を選び、コピーします。<br>※食事・送迎のくわしい印は、画面のコピーには入りません。<b>下の「自動で集める」を使うと、食事・送迎・曜日パターンまで入ります。</b></p>
  ${m}
  ${kbBm()}
+ ${kbExtCard()}
  <table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>②利用日（月間状況）</th><td><textarea id="kb_ut" rows="2" style="width:100%" placeholder="かべなしの「月間状況」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_ut" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr>
@@ -662,6 +663,40 @@ function kbReceive(d){const i=S.months.findIndex(m=>m.y===d.y&&m.m===d.m);
  if(i<0)window.__kbMsg='<p class="warn">かべなしの月（'+d.y+'年'+d.m+'月）が、らくべんりーにありません。</p>';
  else{S.mi=i;window.__kbMsg='<p><b>かべなしから受け取りました</b>（'+d.y+'年'+d.m+'月）。下で内容を確認して、「取り込む」を押してください。</p>'}
  S.tab='roster';ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);set('kb_pt',d.prev);set('kb_tt',d.transport);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
+// ---------- 拡張機能「かべなし → らくべんりー」から届いたとき（2026-12-05） ----------
+window.__kbExt={state:'',data:null,msg:'',dismissed:false,autoDone:false};
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data;if(!d||d.source!=='lico-ext')return;
+ const X=window.__kbExt;
+ if(d.type==='status'){X.state=d.state||'';X.msg=d.message||'';if(d.state==='login'||d.state==='error')X.dismissed=false}
+ else if(d.type==='kabenashi'&&typeof d.usage==='string'){X.state='ready';X.data=d;X.dismissed=false}
+ setTimeout(kbExtBanner,0)});
+function kbExtTime(t){const d=new Date(t||Date.now());return (d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+'時'+String(d.getMinutes()).padStart(2,'0')+'分'}
+function kbExtBanner(){const X=window.__kbExt;if(!X||!X.state)return;
+ if(!document.getElementById('msel')||typeof S==='undefined'||!S||!S.roster)return;
+ // 自動で取り込む設定（既定はオフ）
+ if(X.state==='ready'&&X.data&&!X.autoDone&&S.settings&&S.settings.kbAuto){X.autoDone=true;X.dismissed=false;try{kbReceive(X.data);kbApply();X.autoMsg='自動で取り込みました（'+kbExtTime(X.data.collectedAt)+'に集めた内容）。取り込み先は '+X.data.y+'年'+X.data.m+'月 です。';}catch(e){X.autoMsg='自動で取り込めませんでした：'+e}}
+ let bar=document.getElementById('kbextbar');
+ const sig=X.state+'|'+(X.data?X.data.collectedAt:'')+'|'+X.msg+'|'+(X.autoMsg||'');
+ if(X.dismissed){if(bar)bar.remove();return}
+ if(bar&&bar.dataset.sig===sig)return;
+ if(!bar){bar=document.createElement('div');bar.id='kbextbar';document.body.insertBefore(bar,document.body.firstChild)}
+ bar.dataset.sig=sig;
+ const st='padding:10px 14px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px solid ';
+ const btn='font-size:14px;padding:6px 14px;border-radius:8px;border:1px solid #2e8b6a;cursor:pointer;';
+ if(X.state==='collecting'){bar.style.cssText=st+'#7fa3d6;background:#eaf1fb;color:#27408b';bar.innerHTML='<span>'+esc(X.msg||'かべなしから最新を集めています…')+'</span>';return}
+ if(X.state==='login'){bar.style.cssText=st+'#c9a400;background:#fff3cd;color:#5a4500';bar.innerHTML='<span>'+esc(X.msg||'かべなしクラウドにログインしてください。')+'</span><button id="kbx_retry" style="'+btn+'background:#fff;color:#2e8b6a">もう一度集める</button><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
+ if(X.state==='error'){bar.style.cssText=st+'#c33;background:#fde8e8;color:#a02020';bar.innerHTML='<span>かべなしから集められませんでした：'+esc(X.msg||'')+'</span><button id="kbx_retry" style="'+btn+'background:#fff;color:#2e8b6a">もう一度集める</button><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
+ if(X.state==='ready'&&X.data){
+  if(X.autoMsg){bar.style.cssText=st+'#2e8b6a;background:#e3f4ea;color:#1c4a35';bar.innerHTML='<span>'+esc(X.autoMsg)+'</span><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
+  bar.style.cssText=st+'#2e8b6a;background:#e3f4ea;color:#1c4a35';
+  bar.innerHTML='<span><b>かべなしの最新</b>（'+esc(kbExtTime(X.data.collectedAt))+'に集めました）が届きました。</span><button id="kbx_go" style="'+btn+'background:#2e8b6a;color:#fff">確認して取り込む</button><button id="kbx_later" style="'+btn+'background:#fff;color:#555;border-color:#aaa">あとで</button>'}}
+setInterval(()=>{try{kbExtBanner()}catch(e){}},700);
+function kbExtCard(){return '<p><label><input type="checkbox" id="kb_auto" '+((S.settings&&S.settings.kbAuto)?'checked':'')+'> 拡張機能から届いたら、確認なしで自動で取り込む（まちがいに気づきにくいので、おすすめしません）</label></p><p class="note">かべなし連携の拡張機能を入れると、らくべんりーを開くたびに、かべなしの最新が届きます。上の帯の「確認して取り込む」を押すだけです。 <button id="kb_refresh" style="font-size:13px;padding:3px 10px">いま集め直す</button></p>'}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
+ if(t.id==='kbx_go'){const X=window.__kbExt;const d=X&&X.data;if(d){X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();kbReceive(d)}return}
+ if(t.id==='kbx_later'||t.id==='kbx_close'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();return}
+ if(t.id==='kbx_retry'||t.id==='kb_refresh'){window.postMessage({source:'lico-app',cmd:'refresh'},location.origin);return}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='kb_auto'){S.settings=S.settings||{};S.settings.kbAuto=!!t.checked;save()}});
 // 自動バックアップ（IndexedDB の世代保管＋選んだファイルへの自動保存）
 function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
 async function abPut(k,v){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
