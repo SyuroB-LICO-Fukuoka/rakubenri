@@ -252,7 +252,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-04 21:15';
+const APP_VERSION='2026-12-04 22:00';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -540,7 +540,7 @@ function kbParseRoster(text){
  const R=kbSplit(text);let hi=-1;const c={};
  for(let i=0;i<R.length;i++){const r=R[i];if(r.some(x=>x.startsWith('氏名'))&&r.includes('利用開始')){hi=i;r.forEach((x,j)=>{if(x.startsWith('氏名')&&!x.includes('かな')&&c.name===undefined)c.name=j;if(x==='利用開始')c.start=j;if(x==='利用終了日')c.end=j;if(x==='ID')c.id=j});break}}
  if(hi<0)return{err:'「氏名」と「利用開始」の見出しの行が見つかりません。かべなしの「利用者」の一覧（または「一覧出力」のCSV）を入れてください。'};
- const users=[];R.slice(hi+1).forEach(r=>{const nm=(r[c.name]||'').replace(/\s*\[.*?\]\s*$/,'').trim();if(!nm)return;if(c.id!==undefined&&!/^\d+$/.test(r[c.id]||''))return;
+ const users=[];R.slice(hi+1).forEach(r=>{const nm0=(r[c.name]||'').replace(/\s*\[.*?\]\s*$/,'').trim();const nm=nm0.replace(/^[ぁ-ゖー]+\s+(?=\S)/,'')||nm0;if(!nm)return;if(c.id!==undefined&&!/^\d+$/.test(r[c.id]||''))return;
   users.push({name:nm,start:kbDate(r[c.start]),end:kbDate(r[c.end])})});
  return{users}}
 function kbCur(){return S.months[S.mi]}
@@ -597,6 +597,7 @@ function kbApply(){const o=kbPlan();const box=document.getElementById('kb_out');
 function kbCard(mo){const m=window.__kbMsg||'';return `<div class="card" id="kbcard" style="border:2px solid #2e8b6a"><b>かべなしクラウドから取り込む</b>
  <p class="note">かべなしの画面の表をコピーして貼る（またはCSVを選ぶ）と、名簿・利用日・職員の勤怠が入ります。取り込み先は <b>${mo.y}年${mo.m}月</b>（上の月のタブで切り替えます）。<br>どこをコピーするか：①かべなしの「利用者」一覧 ②「月間状況」の表 ③「スタッフ → 勤怠」の表。表の上で、ドラッグして全体を選び、コピーします。</p>
  ${m}
+ ${kbBm()}
  <table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>②利用日（月間状況）</th><td><textarea id="kb_ut" rows="2" style="width:100%" placeholder="かべなしの「月間状況」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_ut" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr></table>
@@ -609,6 +610,19 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('kbf')||!t.files[0])return;
  const buf=await t.files[0].arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){s=new TextDecoder('shift_jis').decode(buf)}
  const ta=document.getElementById(t.dataset.t);if(ta)ta.value=s;kbPreview()});
+// ---------- かべなし → らくべんりー 自動で集める（ブックマークから受け取る） ----------
+function kbBm(){if(!/^https?:/.test(location.protocol))return '<p class="note">（「自動で集める」機能は、公開ページ（https）で使えます。）</p>';
+ const O=location.origin,P=O+location.pathname;
+ const code="(async()=>{if(location.hostname!=='www.project-rin.net'){alert('かべなしクラウドの画面（ログインした状態）で押してください');return}const w=window.open('"+P+"');try{const g=async u=>{const r=await fetch(u,{credentials:'include'});const d=new DOMParser().parseFromString(await r.text(),'text/html');return{t:d.getElementById('main-list-table')||d.getElementById('user-list-table'),x:d.body.textContent}};const f=t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\\s+/g,' ').trim()).join('\\t')).join('\\n');const U=await g('/rin/monthlyUsageList'),S=await g('/rin/staffRecordMonthly'),L=await g('/rin/userList');if(!U.t||!S.t||!L.t){alert('かべなしの表を読めませんでした。ログインしているか確認してください');if(w)w.close();return}const ym=U.x.match(/(20\\d\\d)年\\s*(\\d{1,2})月/)||[];const D={type:'kabenashi',y:+ym[1],m:+ym[2],usage:f(U.t),staff:f(S.t),roster:f(L.t)};const h=e=>{if(e.source===w&&e.data&&e.data.type==='lico-ready'){window.removeEventListener('message',h);w.postMessage(D,'"+O+"')}};window.addEventListener('message',h)}catch(e){alert('読み取りに失敗しました：'+e);if(w)w.close()}})()";
+ return '<p><b>自動で集める（おすすめ）</b>：下の緑のボタンを、ブックマークバーへドラッグして登録します（最初の1回だけ）。あとは、かべなしクラウドにログインした画面で、そのブックマークを押すと、名簿・利用日・職員の勤怠を集めて、この画面が開きます。内容を確認して「取り込む」を押すだけです。</p><p><a id="kbbm" href="javascript:'+encodeURIComponent(code)+'" onclick="alert(\'このボタンは、ブックマークバーへドラッグして使います。かべなしクラウドの画面で押してください\');return false" style="display:inline-block;padding:8px 14px;background:#2e8b6a;color:#fff;border-radius:8px;font-weight:800;text-decoration:none">かべなし → らくべんりー</a></p>'}
+window.__kbIncoming=null;
+window.addEventListener('message',e=>{if(e.origin!=='https://www.project-rin.net')return;const d=e.data;if(!d||d.type!=='kabenashi'||typeof d.usage!=='string')return;window.__kbIncoming=d});
+setInterval(()=>{const d=window.__kbIncoming;if(!d||!document.getElementById('msel')||!S||!S.roster)return;window.__kbIncoming=null;try{kbReceive(d)}catch(e){}},600);
+try{if(window.opener&&window.opener!==window)window.opener.postMessage({type:'lico-ready'},'https://www.project-rin.net')}catch(e){}
+function kbReceive(d){const i=S.months.findIndex(m=>m.y===d.y&&m.m===d.m);
+ if(i<0)window.__kbMsg='<p class="warn">かべなしの月（'+d.y+'年'+d.m+'月）が、らくべんりーにありません。</p>';
+ else{S.mi=i;window.__kbMsg='<p><b>かべなしから受け取りました</b>（'+d.y+'年'+d.m+'月）。下で内容を確認して、「取り込む」を押してください。</p>'}
+ S.tab='roster';ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
 // 自動バックアップ（IndexedDB の世代保管＋選んだファイルへの自動保存）
 function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
 async function abPut(k,v){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
