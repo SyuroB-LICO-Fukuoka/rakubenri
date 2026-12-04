@@ -56,7 +56,7 @@ body.mob header{padding:6px 8px;gap:6px}body.mob h1{font-size:14px}body.mob main
 <header><h1>らくべんりー <small id="ver" style="font-size:11px;font-weight:400;opacity:.8"></small></h1>
 <button id="prev">◀</button><select id="msel"></select><button id="next">▶</button>
 <span class="tabs" id="tabs"></span><span style="flex:1"></span>
-<button id="exp">バックアップ保存</button><button id="imp">読み込み</button><button id="mobt">📱 スマホ表示</button><button id="qrb">QRコード</button><button id="logout">ログアウト</button><button id="reset">最初の状態に戻す</button><input type="file" id="file" accept=".json" hidden></header>
+<button id="exp">バックアップ保存</button><button id="abpick">自動バックアップ先を選ぶ</button><button id="imp">読み込み</button><button id="mobt">📱 スマホ表示</button><button id="qrb">QRコード</button><button id="logout">ログアウト</button><button id="reset">最初の状態に戻す</button><input type="file" id="file" accept=".json" hidden></header>
 <main id="main"></main><div class="pop" id="pop"></div><div id="qrm" style="display:none;position:fixed;inset:0;z-index:80;background:#0006;align-items:center;justify-content:center"><div class="card qrb" style="max-width:320px"><b>スマホで読み取り</b><p class="note">カメラで読み取ると、スマホで開きます。<br>最初にログインIDとパスワードを決めてください。</p><svg xmlns="http://www.w3.org/2000/svg" width="222" height="222" class="segno"><path transform="scale(6)" class="qrline" stroke="#1f5f48" d="M2 2.5h7m1 0h3m1 0h1m3 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h5m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m6 0h3m2 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h3m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m4 0h1m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m2 0h5m3 0h2m-25 1h1m1 0h2m1 0h3m2 0h2m2 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m2 0h1m1 0h6m1 0h6m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h5m1 0h2m1 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-30 1h2m3 0h2m2 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m1 0h1m-29 1h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m2 0h2m1 0h1m-32 1h2m1 0h1m4 0h1m1 0h5m5 0h2m2 0h1m2 0h1m1 0h1m1 0h1m-32 1h2m1 0h2m1 0h2m1 0h2m1 0h2m3 0h1m1 0h2m5 0h2m2 0h1m-30 1h3m1 0h1m2 0h4m2 0h2m5 0h6m1 0h1m1 0h1m-31 1h2m4 0h1m6 0h1m4 0h1m1 0h7m1 0h3m-30 1h1m1 0h1m4 0h2m3 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h2m2 0h1m-32 1h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m5 0h2m1 0h2m-32 1h2m1 0h1m8 0h2m3 0h3m2 0h5m1 0h1m3 0h1m-31 1h1m3 0h1m5 0h3m1 0h1m4 0h2m6 0h4m-33 1h1m2 0h1m1 0h1m3 0h2m2 0h1m1 0h2m3 0h1m2 0h1m2 0h2m1 0h1m2 0h1m-31 1h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h4m1 0h3m1 0h7m-32 1h1m1 0h2m2 0h2m2 0h5m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-32 1h1m1 0h2m2 0h2m1 0h3m1 0h1m3 0h1m1 0h1m2 0h1m1 0h5m-21 1h1m4 0h4m2 0h1m1 0h1m2 0h1m3 0h2m-30 1h7m1 0h2m2 0h2m3 0h5m1 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h3m3 0h3m1 0h4m3 0h3m-31 1h1m1 0h3m1 0h1m2 0h1m2 0h7m1 0h1m2 0h6m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h5m3 0h1m3 0h3m1 0h2m-31 1h1m5 0h1m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m-33 1h7m1 0h2m1 0h3m2 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1"/></svg>
 
 
@@ -109,7 +109,7 @@ function showSaved(ok,msg){let b=document.getElementById('savestat');if(!b){b=do
  else{b.style.background='#fde8e8';b.style.color='#a02020';b.style.border='2px solid #c33';b.style.cursor='pointer';b.textContent='⚠ 保存できていません（'+(msg||'ブラウザの保存が使えません')+'）。「バックアップ保存」を押してください。';b.onclick=()=>{const e=document.getElementById('exp');if(e)e.click()}}}
 const save=()=>{try{let cur=null;try{cur=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(cur&&cur._ts&&S._ts&&cur._ts>S._ts){S=cur;showSaved(false,'ほかのタブで先に更新されていたので、そちらの内容に切り替えました。画面を開き直してください');try{ui()}catch(e){}return}
-  S._ts=Date.now();const js=JSON.stringify(S);localStorage.setItem(KEY,js);const ok=localStorage.getItem(KEY)===js;if(document.body)showSaved(ok,ok?'':'書き込み後に読み戻せません')}catch(e){if(document.body)showSaved(false,e&&e.name==='QuotaExceededError'?'保存の容量がいっぱいです':'ブラウザの設定で保存が禁止されています')}};
+  S._ts=Date.now();const js=JSON.stringify(S);localStorage.setItem(KEY,js);const ok=localStorage.getItem(KEY)===js;if(document.body)showSaved(ok,ok?'':'書き込み後に読み戻せません');try{abSchedule()}catch(e2){}}catch(e){if(document.body)showSaved(false,e&&e.name==='QuotaExceededError'?'保存の容量がいっぱいです':'ブラウザの設定で保存が禁止されています')}};
 const $=s=>document.querySelector(s);
 
 // ---------- 月の自動切り替え・保管・先の月の作成 ----------
@@ -252,7 +252,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-11-27 19:20';
+const APP_VERSION='2026-12-04 21:15';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -449,7 +449,7 @@ function vRoster(mo){const WDN=['月','火','水','木','金','土','日'],WI=[1
  const selS=(i,w,v)=>`<select data-rp="staff|${i}|${w}"><option value=""></option>${['出勤','出勤(9-16)','出勤(9-17)','出勤(9-18)','休み'].map(o=>`<option ${v===o?'selected':''} value="${o}">${o.replace('出勤(','').replace(')','')||o}</option>`).join('')}</select>`;
  const selU=(i,w,v)=>`<select data-rp="users|${i}|${w}"><option value=""></option>${['通所','在宅'].map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
  let h=`<div class="card"><b>名簿と基本パターン</b><p class="note">ここに、職員・利用者さんと、いつもの曜日のパターンを入れておくと、<b>毎月、自動で入ります</b>。職員が増えた・減ったとき、利用者さんが増えた・減ったときも、「開始日」「終了日」を入れるだけです。いつもと違う日だけ、①②のタブで直してください（その日だけ変わります）。</p></div>
- <div class="card scroll"><b>職員</b><table class="t" style="margin-top:6px"><tr><th>氏名</th><th>職種</th><th>1日(h)</th><th>開始日</th><th>終了日</th>${WDN.map(w=>`<th>${w}</th>`).join('')}<th></th></tr>`;
+ ${kbCard(mo)}<div class="card scroll"><b>職員</b><table class="t" style="margin-top:6px"><tr><th>氏名</th><th>職種</th><th>1日(h)</th><th>開始日</th><th>終了日</th>${WDN.map(w=>`<th>${w}</th>`).join('')}<th></th></tr>`;
  S.roster.staff.forEach((r,i)=>{h+=`<tr><td><input class="i" data-rs="staff|${i}|name" value="${esc(r.name)}"></td><td><input class="i" style="width:190px" data-rs="staff|${i}|role" value="${esc(r.role||'')}"></td><td><input class="i" style="width:56px" type="number" step="0.5" data-rs="staff|${i}|h" value="${r.h??''}"></td><td><input class="i" style="width:128px" type="date" data-rs="staff|${i}|from" value="${r.from||''}"></td><td><input class="i" style="width:128px" type="date" data-rs="staff|${i}|to" value="${r.to||''}"></td>${WI.map(w=>`<td>${selS(i,w,(r.pat||{})[w])}</td>`).join('')}<td><button data-rdel="staff|${i}">削除</button></td></tr>`});
  h+=`</table><p><button data-radd="staff">＋職員を追加</button></p></div>
  <div class="card scroll"><b>利用者さん</b><table class="t" style="margin-top:6px"><tr><th>氏名</th><th>メモ</th><th>利用開始日</th><th>在籍の開始</th><th>終了日</th>${WDN.map(w=>`<th>${w}</th>`).join('')}<th>送迎</th><th></th></tr>`;
@@ -487,6 +487,147 @@ function vSet(mo){const s=S.settings;
  <div class="card"><b>毎月の保管</b><p class="note">月が変わると、前の月が自動で保管されます（この月の勤務・利用日・請求額のそのときの記録）。入力した月のデータは、いつでも月の選択から開けます。</p>${archUI()}</div>
  <div class="card note">データはこのブラウザの中だけに保存されます。別のパソコンで使うときは、右上の「バックアップ保存」→「読み込み」をしてください。</div>`}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- かべなしクラウド取り込み・自動バックアップ（2026-12-04） ----------
+const kbNorm=s=>String(s||'').replace(/[\s　]/g,'');
+const kbDate=s=>{const m=String(s||'').match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
+function kbSplit(text){
+ text=String(text||'').replace(/^﻿/,'');
+ const tab=(text.match(/\t/g)||[]).length>(text.match(/,/g)||[]).length;const dl=tab?'\t':',';
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"'&&cur==='')q=true;
+  else if(c===dl){row.push(cur);cur=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+  else cur+=c}
+ if(cur!==''||row.length){row.push(cur);rows.push(row)}
+ return rows.map(r=>r.map(x=>x.replace(/\s+/g,' ').trim()));
+}
+function kbMark(c){c=String(c||'');if(!c)return '';if(c.includes('在'))return '在宅';if(/[○◯〇]/.test(c))return '通所';if(/欠/.test(c))return '欠席';return null}
+const KB_WD='日月火水木金土';
+// 月間状況（利用者の利用日）
+function kbParseUsage(text,mo){
+ const R=kbSplit(text);let hi=-1,nameC=-1,idC=-1,dayC={};
+ for(let i=0;i<R.length;i++){const r=R[i];const n=r.indexOf('氏名');if(n<0)continue;
+  const dc={};r.forEach((c,j)=>{if(j>n&&/^\d{1,2}$/.test(c)&&+c>=1&&+c<=31&&!(+c in dc))dc[+c]=j});
+  if(Object.keys(dc).length>=28){hi=i;nameC=n;idC=r.indexOf('ID');dayC=dc;break}}
+ if(hi<0)return{err:'「氏名」と日付（1〜31）の見出しの行が見つかりません。かべなしの「月間状況」の表（または「一覧出力」のCSV）を入れてください。'};
+ for(let k=hi;k<=hi+3&&k<R.length;k++){const ws=R[k].filter(c=>/^[日月火水木金土]$/.test(c));
+  if(ws.length>=28){const w1=KB_WD[new Date(mo.y,mo.m-1,1).getDay()];if(ws[0]!==w1)return{err:'曜日が合いません。入れた表の1日は「'+ws[0]+'曜」ですが、'+mo.y+'年'+mo.m+'月1日は「'+w1+'曜」です。月が違う表のようです。'};break}}
+ const users=[],meal={},ride={};let maxDay=0,unknown=0;
+ R.slice(hi+1).forEach(r=>{const nm=(r[nameC]||'');if(!nm)return;
+  if(nm==='食事提供'||nm==='送迎加算'){const t=nm==='食事提供'?meal:ride;Object.keys(dayC).forEach(d=>{const v=parseInt(r[dayC[d]],10);if(!isNaN(v))t[d]=v});return}
+  if(idC>=0&&!/^\d+$/.test(r[idC]||''))return;
+  const marks={};Object.keys(dayC).forEach(d=>{const v=kbMark(r[dayC[d]]);if(v===null){unknown++;return}marks[d]=v;if(v&&+d>maxDay)maxDay=+d});
+  users.push({name:nm,id:idC>=0?r[idC]:'',marks})});
+ return{users,meal,ride,maxDay,unknown}}
+// スタッフ勤怠
+function kbParseStaff(text,mo){
+ const R=kbSplit(text);let hi=-1;
+ for(let i=0;i<R.length;i++){if(R[i][0]==='日付'&&R[i].length>=2){hi=i;break}}
+ if(hi<0)return{err:'「日付」の見出しの行が見つかりません。かべなしの「スタッフ → 勤怠」の表（または「CSV出力」のCSV）を入れてください。'};
+ const names=R[hi].slice(1).map(x=>x.trim());const cells={};names.forEach(n=>cells[n]={});let maxDay=0,bad=0,unknown=0;
+ R.slice(hi+1).forEach(r=>{const m=(r[0]||'').match(/^(\d{1,2})\s*[（(]([日月火水木金土])[）)]/);if(!m)return;const d=+m[1];
+  if(KB_WD[new Date(mo.y,mo.m-1,d).getDay()]!==m[2]){bad++;return}
+  names.forEach((n,j)=>{const c=r[j+1]||'';if(!c)return;const ts=c.match(/(\d{1,2}):(\d{2})/g);
+   if(!ts||ts.length<2){unknown++;return}
+   const f=x=>{const p=x.split(':');return +p[0]+(+p[1])/60};const e=Math.round((f(ts[ts.length-1])-f(ts[0]))*2)/2;
+   cells[n][d]=e===7?'出勤(9-16)':e===8?'出勤(9-17)':e===9?'出勤(9-18)':'出勤';if(d>maxDay)maxDay=d})});
+ if(bad)return{err:'曜日が合わない日があります（'+bad+'日分）。月が違う表のようです。取り込み先の月（'+mo.y+'年'+mo.m+'月）を確認してください。'};
+ return{names,cells,maxDay,unknown}}
+// 利用者一覧（名簿）
+function kbParseRoster(text){
+ const R=kbSplit(text);let hi=-1;const c={};
+ for(let i=0;i<R.length;i++){const r=R[i];if(r.some(x=>x.startsWith('氏名'))&&r.includes('利用開始')){hi=i;r.forEach((x,j)=>{if(x.startsWith('氏名')&&!x.includes('かな')&&c.name===undefined)c.name=j;if(x==='利用開始')c.start=j;if(x==='利用終了日')c.end=j;if(x==='ID')c.id=j});break}}
+ if(hi<0)return{err:'「氏名」と「利用開始」の見出しの行が見つかりません。かべなしの「利用者」の一覧（または「一覧出力」のCSV）を入れてください。'};
+ const users=[];R.slice(hi+1).forEach(r=>{const nm=(r[c.name]||'').replace(/\s*\[.*?\]\s*$/,'').trim();if(!nm)return;if(c.id!==undefined&&!/^\d+$/.test(r[c.id]||''))return;
+  users.push({name:nm,start:kbDate(r[c.start]),end:kbDate(r[c.end])})});
+ return{users}}
+function kbCur(){return S.months[S.mi]}
+function kbTrips(mo,maxDay,names){let n=0;mo.users.forEach(p=>{if(names&&!names.has(kbNorm(p.name)))return;for(let d=1;d<=maxDay;d++){if(p.u[d]!=='通所')continue;const r=p.r[d]||'往復';n+=r==='往復'?2:(r==='迎えのみ'||r==='送りのみ')?1:0}});return n}
+function kbRead(){return{u:(document.getElementById('kb_ut')||{}).value||'',s:(document.getElementById('kb_st')||{}).value||'',r:(document.getElementById('kb_rt')||{}).value||'',blank:!!(document.getElementById('kb_blank')||{}).checked}}
+function kbPlan(){const mo=kbCur(),v=kbRead();const o={mo,v,errs:[],lines:[]};
+ if(v.r.trim()){o.R=kbParseRoster(v.r);if(o.R.err)o.errs.push('利用者名簿：'+o.R.err)}
+ if(v.u.trim()){o.U=kbParseUsage(v.u,mo);if(o.U.err)o.errs.push('利用日：'+o.U.err)}
+ if(v.s.trim()){o.S=kbParseStaff(v.s,mo);if(o.S.err)o.errs.push('職員の勤怠：'+o.S.err)}
+ if(!v.r.trim()&&!v.u.trim()&&!v.s.trim())o.errs.push('どれか1つ以上、かべなしの表を入れてください。');
+ const rn=S.roster.users.map(r=>kbNorm(r.name));
+ if(o.R&&!o.R.err){const add=o.R.users.filter(u=>!rn.includes(kbNorm(u.name)));o.lines.push('利用者名簿：'+o.R.users.length+'人を読み取り。新しく名簿に入る人：'+(add.map(u=>u.name).join('、')||'なし')+'。利用開始日・終了日は、既にいる人も更新します。')}
+ if(o.U&&!o.U.err){const known=new Set(rn);if(o.R&&!o.R.err)o.R.users.forEach(u=>known.add(kbNorm(u.name)));const add=o.U.users.filter(u=>!known.has(kbNorm(u.name)));let cnt=0;o.U.users.forEach(u=>Object.keys(u.marks).forEach(d=>{if(u.marks[d])cnt++}));
+  o.lines.push('利用日：'+o.U.users.length+'人・記録のある日 '+cnt+'件（1〜'+o.U.maxDay+'日）。名簿にない人：'+(add.map(u=>u.name).join('、')||'なし')+(add.length?'（利用日が入るため名簿に追加します）':''))
+  if(o.U.unknown)o.lines.push('読み取れない記号が '+o.U.unknown+' マスありました（そのマスは変えません）。')}
+ if(o.S&&!o.S.err){const sn=S.roster.staff.map(r=>kbNorm(r.name));const miss=o.S.names.filter(n=>!sn.includes(kbNorm(n)));let cnt=0;o.S.names.forEach(n=>cnt+=Object.keys(o.S.cells[n]).length);
+  o.lines.push('職員の勤怠：'+o.S.names.length+'人・記録のある日 '+cnt+'件（1〜'+o.S.maxDay+'日）。名簿にいない職員：'+(miss.join('、')||'なし')+(miss.length?'（職員は自動では追加しません。名簿に追加してから、もう一度取り込んでください）':''))
+  if(o.S.unknown)o.lines.push('読み取れない勤務時間が '+o.S.unknown+' マスありました（そのマスは変えません）。')}
+ return o}
+function kbPreview(){const o=kbPlan();const box=document.getElementById('kb_out');if(!box)return;
+ box.innerHTML=(o.errs.length?'<p class="warn">'+o.errs.map(esc).join('<br>')+'</p>':'')+(o.lines.length?'<p>取り込み先：<b>'+o.mo.y+'年'+o.mo.m+'月</b><br>'+o.lines.map(esc).join('<br>')+'</p>':'')+((o.errs.length||!o.lines.length)?'':'<p class="note">この内容でよければ「取り込む」を押してください。取り込む前に、念のためバックアップも自動で保管されます。</p>')}
+function kbApply(){const o=kbPlan();const box=document.getElementById('kb_out');if(o.errs.length){kbPreview();return}
+ const mo=o.mo;const log=[];const cap=window.LIC&&window.LIC.pl&&window.LIC.pl.max;
+ try{abRun()}catch(e){}
+ // 1) 名簿
+ rosterChange(()=>{
+  const first=S.months.length?monthFirst(S.months[0]):'';
+  if(o.R&&!o.R.err)o.R.users.forEach(u=>{let r=S.roster.users.find(x=>kbNorm(x.name)===kbNorm(u.name));
+   if(!r){if(cap&&S.roster.users.filter(x=>rActive(x,mo)).length>=cap){log.push('「'+u.name+'」は契約の上限人数のため追加しませんでした');return}
+    r={name:u.name,group:'',start:u.start||'',from:(u.start&&u.start>first)?u.start:'',to:'',pat:{},rpat:{}};S.roster.users.push(r);log.push('名簿に追加：'+u.name)}
+   else if(u.start)r.start=u.start;
+   if(u.end)r.to=u.end});
+  if(o.U&&!o.U.err)o.U.users.forEach(u=>{if(!S.roster.users.some(x=>kbNorm(x.name)===kbNorm(u.name))){
+   if(cap&&S.roster.users.filter(x=>rActive(x,mo)).length>=cap){log.push('「'+u.name+'」は契約の上限人数のため追加しませんでした');return}
+   S.roster.users.push({name:u.name,group:'',start:'',from:monthFirst(mo),to:'',pat:{},rpat:{}});log.push('名簿に追加：'+u.name)}})});
+ // 2) 利用日
+ let nu=0,ns=0;const skip=[];
+ if(o.U&&!o.U.err)o.U.users.forEach(u=>{const p=mo.users.find(x=>kbNorm(x.name)===kbNorm(u.name));if(!p){skip.push(u.name+'（この月は名簿に出ない期間です）');return}
+  for(let d=1;d<=dim(mo);d++){const v=u.marks[d];if(v===undefined||v===null)continue;
+   if(mo.closed.includes(d)){if(v)skip.push(u.name+' '+d+'日（休所日）');continue}
+   if(v===''){if(o.v.blank&&d<=o.U.maxDay){delete p.u[d];delete p.r[d];nu++}continue}
+   p.u[d]=v;if(v!=='通所')delete p.r[d];nu++}});
+ // 3) 職員の勤怠
+ if(o.S&&!o.S.err)o.S.names.forEach(n=>{const p=mo.staff.find(x=>kbNorm(x.name)===kbNorm(n));if(!p){skip.push('職員 '+n+'（名簿にいないため入れませんでした）');return}
+  for(let d=1;d<=dim(mo);d++){const v=o.S.cells[n][d];
+   if(!v){if(o.v.blank&&d<=o.S.maxDay&&!mo.closed.includes(d)&&p.d[d]){delete p.d[d];ns++}continue}
+   if(mo.closed.includes(d)){skip.push('職員 '+n+' '+d+'日（休所日）');continue}
+   p.d[d]=v;ns++}});
+ capture();materializeAll();save();
+ let cmp='';if(o.U&&!o.U.err&&o.U.maxDay){const kt=Object.keys(o.U.ride).filter(d=>+d<=o.U.maxDay).reduce((a,d)=>a+o.U.ride[d],0);const at=kbTrips(mo,o.U.maxDay,new Set(o.U.users.map(u=>kbNorm(u.name))));
+  cmp='<p>照合（送迎、1〜'+o.U.maxDay+'日）：かべなし「送迎加算」 '+kt+'回 ／ らくべんりー（片道） '+at+'回 '+(kt===at?'→ <b style="color:#1c6b44">一致</b>':'→ <b class="warn">ちがいます。送迎の行き先の有無（迎えのみ・送りのみ）を、①利用日のタブで確認してください</b>')+'</p>'}
+ window.__kbMsg='<p><b>取り込みました</b>（'+mo.y+'年'+mo.m+'月）：利用日 '+nu+'マス、職員の勤怠 '+ns+'マスを反映。'+(log.length?'<br>'+log.map(esc).join('<br>'):'')+(skip.length?'<br><span class="warn">入れなかったもの：'+skip.map(esc).join('、')+'</span>':'')+'</p>'+cmp;
+ ui()}
+function kbCard(mo){const m=window.__kbMsg||'';return `<div class="card" id="kbcard" style="border:2px solid #2e8b6a"><b>かべなしクラウドから取り込む</b>
+ <p class="note">かべなしの画面の表をコピーして貼る（またはCSVを選ぶ）と、名簿・利用日・職員の勤怠が入ります。取り込み先は <b>${mo.y}年${mo.m}月</b>（上の月のタブで切り替えます）。<br>どこをコピーするか：①かべなしの「利用者」一覧 ②「月間状況」の表 ③「スタッフ → 勤怠」の表。表の上で、ドラッグして全体を選び、コピーします。</p>
+ ${m}
+ <table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
+ <tr><th>②利用日（月間状況）</th><td><textarea id="kb_ut" rows="2" style="width:100%" placeholder="かべなしの「月間状況」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_ut" accept=".csv,.txt,.tsv"></td></tr>
+ <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr></table>
+ <p><label><input type="checkbox" id="kb_blank"> 表で空欄の日は、らくべんりーも「なし」にする（入れないと、今の入力を残します。おすすめは入れない）</label></p>
+ <p><button id="kb_prev">内容を確認</button> <button id="kb_go" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a">取り込む</button></p><div id="kb_out"></div></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
+ if(t.id==='kb_prev'){window.__kbMsg='';kbPreview();return}
+ if(t.id==='kb_go'){kbApply();return}
+ if(t.id==='abpick'){abPick();return}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('kbf')||!t.files[0])return;
+ const buf=await t.files[0].arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(x){s=new TextDecoder('shift_jis').decode(buf)}
+ const ta=document.getElementById(t.dataset.t);if(ta)ta.value=s;kbPreview()});
+// 自動バックアップ（IndexedDB の世代保管＋選んだファイルへの自動保存）
+function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function abPut(k,v){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function abGet(k){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const q=t.objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function abStat(msg,bad){let b=document.getElementById('abstat');if(!b){if(!document.body)return;b=document.createElement('div');b.id='abstat';b.style.cssText='position:fixed;left:8px;bottom:42px;z-index:110;padding:4px 10px;border-radius:8px;font-size:12px;box-shadow:0 1px 4px #0003';document.body.appendChild(b)}
+ b.style.background=bad?'#fff3cd':'#eef3fb';b.style.color=bad?'#5a4500':'#27408b';b.textContent=msg}
+let abTimer=null;
+function abSchedule(){clearTimeout(abTimer);abTimer=setTimeout(()=>{abRun().catch(()=>{})},2500)}
+async function abRun(){const js=JSON.stringify(S);const now=Date.now();let tx='';
+ try{const hist=(await abGet('hist'))||[];if(!hist.length||now-hist[0].t>10*60*1000){hist.unshift({t:now,js});hist.length=Math.min(hist.length,6)}else hist[0]={t:now,js};await abPut('hist',hist);tx='ブラウザ内に自動で控えを保管'}catch(e){tx='ブラウザ内の控えは保管できません'}
+ try{const h=await abGet('fh');if(h){const p=await h.queryPermission({mode:'readwrite'});if(p==='granted'){const w=await h.createWritable();await w.write(js);await w.close();const d=new Date();abStat('自動バックアップ：ファイル「'+h.name+'」に保存 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}else abStat('自動バックアップ先のファイルに、再接続が必要です（右上「自動バックアップ先を選ぶ」）',true)}else abStat('自動バックアップ：'+tx+'。ファイルにも残すには右上「自動バックアップ先を選ぶ」',false)}catch(e){abStat('自動バックアップ：'+tx,false)}}
+async function abPick(){if(!window.showSaveFilePicker){alert('このブラウザは、ファイルへの自動保存に対応していません。Chrome か Edge をお使いください。');return}
+ try{const h=await window.showSaveFilePicker({suggestedName:'LICO_シフト管理_自動バックアップ.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});await abPut('fh',h);await abRun()}catch(e){}}
+async function abStartup(){
+ try{const hist=await abGet('hist');
+  if(FRESH&&hist&&hist.length&&!sessionStorage.getItem('lico_fresh_x')){const b=document.createElement('div');b.id='abbar';b.style.cssText='position:fixed;left:0;right:0;top:46px;z-index:121;background:#e3f4ea;border-bottom:2px solid #2e8b6a;padding:10px 14px;font-size:15px;color:#1c4a35;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+   const d=new Date(hist[0].t);b.innerHTML='<span>このブラウザの中に、自動で保管した控えがあります（'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'）。</span><button id="abr" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a">この控えから戻す</button><button id="abx">閉じる</button>';document.body.appendChild(b);
+   b.querySelector('#abr').onclick=()=>{try{localStorage.setItem(KEY,hist[0].js);sessionStorage.setItem('lico_fresh_x','1');location.reload()}catch(e){alert('戻せませんでした：'+e)}};b.querySelector('#abx').onclick=()=>b.remove()}}catch(e){}
+ try{const h=await abGet('fh');if(h){const p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')abStat('自動バックアップ先のファイル「'+h.name+'」に、再接続が必要です（右上「自動バックアップ先を選ぶ」で、同じファイルを選びます）',true);else abStat('自動バックアップ：ファイル「'+h.name+'」につながっています')}else abStat('自動バックアップ：ブラウザ内に控えを保管中。ファイルにも残すには右上「自動バックアップ先を選ぶ」',false)}catch(e){}}
 // ---------- events ----------
 
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
@@ -593,7 +734,7 @@ if(lk){const r=await verifyLicense(lk);if(r.ok)LIC=r;else if(r.expired){sessionS
 if(LIC&&LIC.left<=10&&RENEW_URL){try{const r=await fetch(RENEW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:lk})});const j=await r.json();if(j.ok){const v=await verifyLicense(j.key);if(v.ok){localStorage.setItem('tp_license',j.key);LIC=v}}}catch(e){}}
 window.LIC=LIC;window.limitOver=()=>{const mo=S.months[S.mi];return LIC&&LIC.pl.max&&mo.users.length>LIC.pl.max};
 if(!sessionStorage.getItem('lico_in')){loginView()}else{
-initRoster();goToday(true);if(FRESH&&!sessionStorage.getItem('lico_fresh_x')){setTimeout(()=>{const b=document.createElement('div');b.id='freshbar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:120;background:#fff3cd;border-bottom:2px solid #c9a400;padding:10px 14px;font-size:15px;color:#5a4500;display:flex;gap:10px;align-items:center;flex-wrap:wrap';b.innerHTML='<span>このブラウザには、保存したデータがありません（別のブラウザや別の場所で開いたか、保存が消えた可能性があります）。バックアップがあれば、「バックアップを読み込む」を押してください。</span><button id="fb1" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a">バックアップを読み込む</button><button id="fb2">閉じる</button>';document.body.appendChild(b);b.querySelector('#fb1').onclick=()=>{b.remove();$('#file').click()};b.querySelector('#fb2').onclick=()=>{sessionStorage.setItem('lico_fresh_x','1');b.remove()}},400)}try{initMode()}catch(e){}
+initRoster();goToday(true);if(FRESH&&!sessionStorage.getItem('lico_fresh_x')){setTimeout(()=>{const b=document.createElement('div');b.id='freshbar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:120;background:#fff3cd;border-bottom:2px solid #c9a400;padding:10px 14px;font-size:15px;color:#5a4500;display:flex;gap:10px;align-items:center;flex-wrap:wrap';b.innerHTML='<span>このブラウザには、保存したデータがありません（別のブラウザや別の場所で開いたか、保存が消えた可能性があります）。バックアップがあれば、「バックアップを読み込む」を押してください。</span><button id="fb1" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a">バックアップを読み込む</button><button id="fb2">閉じる</button>';document.body.appendChild(b);b.querySelector('#fb1').onclick=()=>{b.remove();$('#file').click()};b.querySelector('#fb2').onclick=()=>{sessionStorage.setItem('lico_fresh_x','1');b.remove()}},400)}try{initMode()}catch(e){};try{abStartup()}catch(e){}
 if(location.hash){const h=location.hash.slice(1).split(',');S.tab=h[0]==='staffing'?'shift':h[0];if(h[1])S.mi=+h[1];}
 ui();
 if(LIC&&LIC.left<=7){const b=document.createElement('div');b.style.cssText='background:#fff4d6;border-bottom:1px solid #e6c36a;padding:6px 14px;font-size:13px;text-align:center';b.textContent='ライセンスの期限まであと'+Math.max(0,LIC.left)+'日です（'+LIC.pl.exp+'）。更新のご案内をご確認ください。';document.body.prepend(b)}
