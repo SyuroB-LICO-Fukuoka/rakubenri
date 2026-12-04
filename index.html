@@ -78,7 +78,7 @@ const CAT=[
  {id:'sen1',name:'福祉専門職員配置等加算（Ⅲ）',u:6,per:'day',n:'常勤職員が75%以上など'},
  {id:'ido',name:'就労移行支援体制加算',u:65,per:'day',n:'前年度の一般就労実績が条件（工賃額で65/72単位）'},
  {id:'chin',name:'賃金向上達成指導員配置加算',u:0,per:'day',n:'単位は定員などで決まります。要確認'},
- {id:'meal',name:'食事提供体制加算',u:30,per:'day',n:'食事を出した利用日'},
+ {id:'meal',name:'食事提供体制加算',u:30,per:'meal',n:'食事を出した利用日（かべなしから取り込むと、人ごと・日ごとの食事の有無で数えます）'},
  {id:'zai',name:'在宅時生活支援サービス加算',u:0,per:'zai',n:'在宅の利用日ごと。単位は要確認'},
  {id:'juu',name:'重度者支援体制加算',u:0,per:'day',n:'単位は区分で変わります。要確認'},
  {id:'kesseki',name:'欠席時対応加算',u:94,per:'kes',n:'利用日で「欠席」を選ぶと自動で数える（1人月4回まで）。連絡と相談援助を記録した場合'},
@@ -92,7 +92,7 @@ const CAT=[
  {id:'peer',name:'ピアサポート実施加算',u:100,per:'once',n:'事業所として月1回'}];
 // 確認が取れた市区町村だけを足していく（名前,上乗せ割合%）
 const CITIES=[['福岡市',10]];
-const PERL={kes:'欠席を選ぶと自動（月4回まで）',sho:'利用開始日から30日を自動',day:'利用日ごと',zai:'在宅の利用日ごと',count:'回数を入力',once:'事業所で月1回',month:'月1回（利用者ごと）',trip:'送迎1回ごと'};
+const PERL={meal:'食事を出した日ごと（かべなしから取り込むと人ごと）',kes:'欠席を選ぶと自動（月4回まで）',sho:'利用開始日から30日を自動',day:'利用日ごと',zai:'在宅の利用日ごと',count:'回数を入力',once:'事業所で月1回',month:'月1回（利用者ごと）',trip:'送迎1回ごと'};
 const SH=['出勤','出勤(9-16)','出勤(9-17)','出勤(9-18)','遅刻','早退','休み','欠勤','有給',''];
 const UO=['通所','在宅','欠席',''];const RO=['往復','迎えのみ','送りのみ','なし',''];
 const WD=['日','月','火','水','木','金','土'];
@@ -252,7 +252,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-04 22:00';
+const APP_VERSION='2026-12-05 03:00';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -349,9 +349,9 @@ function monthStats(mo){
  return{tot,ft,fte,a:mk(10),b:mk(7.5),ra:mk(10,s.baseUsers),rb:mk(7.5,s.baseUsers),bu,avgU,lackDays,lackSum:f1(lackSum),open,hasFT}}
 function billing(mo){
  const s=S.settings,days=dim(mo);let rows=[],T={days:0,trips:0,units:0};
- mo.users.forEach(u=>{let tsu=0,zai=0,trips=0;
+ mo.users.forEach(u=>{let tsu=0,zai=0,trips=0,mealN=0;
   for(let d=1;d<=days;d++){if(isClosed(mo,d))continue;const a=u.u[d];if(a==='通所')tsu++;else if(a==='在宅')zai++;else continue;
-   if(a==='通所'){const r=u.r[d];if(r==='往復')trips+=2;else if(r==='迎えのみ'||r==='送りのみ')trips+=1}}
+   if(a==='通所'){if((u.m&&u.m[d])||(mo.mealOn&&u.mh&&d>(mo.mealMax||0)))mealN++;const r=u.r[d];if(r==='往復')trips+=2;else if(r==='迎えのみ'||r==='送りのみ')trips+=1}}
   const use=tsu+zai;let units=use*s.baseUnits+trips*s.rideUnits;
   s.adds.forEach(a=>{const q=a.per==='day'?use:a.per==='trip'?trips:1;if(use>0)units+=a.units*q});
   let sho=0,kes=0;
@@ -361,8 +361,8 @@ function billing(mo){
   CAT.forEach(c=>{const o=s.cat[c.id];if(!o||!o.on)return;const un=o.units??c.u;if(c.per==='kes')units+=un*kes;if(c.per==='sho')units+=un*sho});
   if(use===0&&kes===0){rows.push({name:u.name,tsu,zai,use,trips,units:0,sho:0,kes:0});return}
   CAT.forEach(c=>{const o=s.cat[c.id];if(!o||!o.on||use===0)return;const un=o.units??c.u;
-   if(c.per==='day')units+=un*use;else if(c.per==='zai')units+=un*zai;else if(c.per==='count')units+=un*(+(S.counts[mo.y+'-'+mo.m+'|'+u.name+'|'+c.id])||0)});
-  rows.push({name:u.name,tsu,zai,use,trips,units,sho,kes});T.days+=use;T.trips+=trips;T.units+=units});
+   if(c.per==='day')units+=un*use;else if(c.per==='meal')units+=un*(mo.mealOn?mealN:use);else if(c.per==='zai')units+=un*zai;else if(c.per==='count')units+=un*(+(S.counts[mo.y+'-'+mo.m+'|'+u.name+'|'+c.id])||0)});
+  rows.push({name:u.name,tsu,zai,use,trips,meal:mealN,units,sho,kes});T.days+=use;T.trips+=trips;T.meal=(T.meal||0)+mealN;T.units+=units});
  let once=0;CAT.forEach(c=>{const o=s.cat[c.id];if(o&&o.on&&c.per==='once'&&T.days>0)once+=(o.units??c.u)});T.units+=once;
  const kzr=(s.kaizenFrom&&(mo.y+'-'+String(mo.m).padStart(2,'0'))<s.kaizenFrom)?0:s.kaizen;const kz=T.units*kzr/100;const totalUnits=T.units+kz;
  const total=Math.floor(totalUnits*s.unitPrice);
@@ -462,9 +462,9 @@ function vBill(mo){const b=billing(mo),s=S.settings;
  <div class="cards"><div class="kpi"><small>この月の請求額（10割）</small><b>${yen(b.total)}</b><small>${b.T.days}利用日／${Math.round(b.totalUnits).toLocaleString()}単位</small></div>
  <div class="kpi"><small>利用者負担（合計）</small><b>${yen(b.burden)}</b><small>上限額は下の表で設定</small></div>
  <div class="kpi good"><small>国保連への請求（9割ぶん）</small><b>${yen(b.claim)}</b><small>＝請求額−利用者負担　入金予定：${payTxt}</small></div></div>
- <div class="card"><table class="t"><tr><th>利用者さん</th><th>通所</th><th>在宅</th><th>利用日数</th><th>送迎(片道)</th><th>初期加算の日数</th><th>欠席時対応</th><th>単位数</th><th>金額(10割)</th><th>負担上限(円)</th><th>利用者負担</th></tr>`;
- b.rows.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td><td>${r.tsu}</td><td>${r.zai}</td><td>${r.use}</td><td>${r.trips}</td><td>${r.sho||0}</td><td>${r.kes||0}</td><td>${Math.round(r.units).toLocaleString()}</td><td>${yen(r.share)}</td><td><input class="i" style="width:80px" type="number" data-cap="${esc(r.name)}" value="${r.cap}"></td><td>${yen(r.burden)}</td></tr>`});
- h+=`<tr><th>合計</th><th></th><th></th><th>${b.T.days}</th><th>${b.T.trips}</th><th>${b.rows.reduce((a,r)=>a+(r.sho||0),0)}</th><th>${b.rows.reduce((a,r)=>a+(r.kes||0),0)}</th><th>${Math.round(b.T.units).toLocaleString()}</th><th>${yen(b.total)}</th><th></th><th>${yen(b.burden)}</th></tr></table>
+ <div class="card"><table class="t"><tr><th>利用者さん</th><th>通所</th><th>在宅</th><th>利用日数</th><th>送迎(片道)</th>${mo.mealOn?'<th>食事</th>':''}<th>初期加算の日数</th><th>欠席時対応</th><th>単位数</th><th>金額(10割)</th><th>負担上限(円)</th><th>利用者負担</th></tr>`;
+ b.rows.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td><td>${r.tsu}</td><td>${r.zai}</td><td>${r.use}</td><td>${r.trips}</td>${mo.mealOn?'<td>'+(r.meal||0)+'</td>':''}<td>${r.sho||0}</td><td>${r.kes||0}</td><td>${Math.round(r.units).toLocaleString()}</td><td>${yen(r.share)}</td><td><input class="i" style="width:80px" type="number" data-cap="${esc(r.name)}" value="${r.cap}"></td><td>${yen(r.burden)}</td></tr>`});
+ h+=`<tr><th>合計</th><th></th><th></th><th>${b.T.days}</th><th>${b.T.trips}</th>${mo.mealOn?'<th>'+(b.T.meal||0)+'</th>':''}<th>${b.rows.reduce((a,r)=>a+(r.sho||0),0)}</th><th>${b.rows.reduce((a,r)=>a+(r.kes||0),0)}</th><th>${Math.round(b.T.units).toLocaleString()}</th><th>${yen(b.total)}</th><th></th><th>${yen(b.burden)}</th></tr></table>
 <div class="scroll">${countUI(mo)}</div>
  <p class="note">計算：（利用日数×基本${s.baseUnits}単位＋送迎${s.rideUnits}単位×片道回数＋その他の加算）${b.kzr?'×（1＋処遇改善'+b.kzr+'%）':'（この月は処遇改善を入れていません）'}×単価${s.unitPrice}円。端数は円未満切り捨て。負担上限0円＝負担なし（生活保護・非課税など）。<br><span class="warn">※基本単位・送迎加算・単価は仮の値です。処遇改善は届出をしたら率を入れてください。実際の指定内容・福岡市の単価と合わせて、設定タブで直してください。欠席時対応加算など、ほかの加算は設定タブに追加できます。</span></p>
  <p><button id="csv">この月の請求をCSVで保存</button></p></div>`;return h}
@@ -487,7 +487,7 @@ function vSet(mo){const s=S.settings;
  <div class="card"><b>毎月の保管</b><p class="note">月が変わると、前の月が自動で保管されます（この月の勤務・利用日・請求額のそのときの記録）。入力した月のデータは、いつでも月の選択から開けます。</p>${archUI()}</div>
  <div class="card note">データはこのブラウザの中だけに保存されます。別のパソコンで使うときは、右上の「バックアップ保存」→「読み込み」をしてください。</div>`}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// ---------- かべなしクラウド取り込み・自動バックアップ（2026-12-04） ----------
+// ---------- かべなしクラウド取り込み・自動バックアップ（2026-12-05 版：食事・送迎・曜日パターン） ----------
 const kbNorm=s=>String(s||'').replace(/[\s　]/g,'');
 const kbDate=s=>{const m=String(s||'').match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
 function kbSplit(text){
@@ -503,9 +503,14 @@ function kbSplit(text){
  if(cur!==''||row.length){row.push(cur);rows.push(row)}
  return rows.map(r=>r.map(x=>x.replace(/\s+/g,' ').trim()));
 }
-function kbMark(c){c=String(c||'');if(!c)return '';if(c.includes('在'))return '在宅';if(/[○◯〇]/.test(c))return '通所';if(/欠/.test(c))return '欠席';return null}
+// マスの文字から：出欠の記号・食事（弁）・送迎（迎え,送り）を読む
+function kbCell(c){c=String(c||'').replace(/廃棄/g,' ').replace(/\s+/g,' ').trim();if(!c)return{mark:''};
+ let mark=null;if(c.includes('在'))mark='在宅';else if(/[○◯〇]/.test(c))mark='通所';else if(/[△▲]/.test(c)||c.includes('欠'))mark='欠席';
+ if(mark===null)return{mark:null};
+ const meal=c.includes('弁');const m=c.match(/(\d+)?\s*,\s*(\d+)?/);const pick=m&&+m[1]>0,drop=m&&+m[2]>0;
+ return{mark,meal,ride:mark==='通所'?(pick&&drop?'往復':pick?'迎えのみ':drop?'送りのみ':'なし'):'',hasRide:!!m}}
 const KB_WD='日月火水木金土';
-// 月間状況（利用者の利用日）
+// 月間状況（利用者の利用日・食事・送迎）
 function kbParseUsage(text,mo){
  const R=kbSplit(text);let hi=-1,nameC=-1,idC=-1,dayC={};
  for(let i=0;i<R.length;i++){const r=R[i];const n=r.indexOf('氏名');if(n<0)continue;
@@ -514,13 +519,14 @@ function kbParseUsage(text,mo){
  if(hi<0)return{err:'「氏名」と日付（1〜31）の見出しの行が見つかりません。かべなしの「月間状況」の表（または「一覧出力」のCSV）を入れてください。'};
  for(let k=hi;k<=hi+3&&k<R.length;k++){const ws=R[k].filter(c=>/^[日月火水木金土]$/.test(c));
   if(ws.length>=28){const w1=KB_WD[new Date(mo.y,mo.m-1,1).getDay()];if(ws[0]!==w1)return{err:'曜日が合いません。入れた表の1日は「'+ws[0]+'曜」ですが、'+mo.y+'年'+mo.m+'月1日は「'+w1+'曜」です。月が違う表のようです。'};break}}
- const users=[],meal={},ride={};let maxDay=0,unknown=0;
+ const users=[],meal={},ride={};let maxDay=0,unknown=0,detail=false;
  R.slice(hi+1).forEach(r=>{const nm=(r[nameC]||'');if(!nm)return;
   if(nm==='食事提供'||nm==='送迎加算'){const t=nm==='食事提供'?meal:ride;Object.keys(dayC).forEach(d=>{const v=parseInt(r[dayC[d]],10);if(!isNaN(v))t[d]=v});return}
   if(idC>=0&&!/^\d+$/.test(r[idC]||''))return;
-  const marks={};Object.keys(dayC).forEach(d=>{const v=kbMark(r[dayC[d]]);if(v===null){unknown++;return}marks[d]=v;if(v&&+d>maxDay)maxDay=+d});
-  users.push({name:nm,id:idC>=0?r[idC]:'',marks})});
- return{users,meal,ride,maxDay,unknown}}
+  const marks={},meals={},rides={};
+  Object.keys(dayC).forEach(d=>{const raw=r[dayC[d]]||'';if(/廃棄/.test(raw))detail=true;const c=kbCell(raw);if(c.mark===null){unknown++;return}marks[d]=c.mark;if(c.mark){if(+d>maxDay)maxDay=+d;if(c.meal)meals[d]=1;if(c.mark==='通所')rides[d]=c.ride}});
+  users.push({name:nm,id:idC>=0?r[idC]:'',marks,meals,rides})});
+ return{users,meal,ride,maxDay,unknown,detail}}
 // スタッフ勤怠
 function kbParseStaff(text,mo){
  const R=kbSplit(text);let hi=-1;
@@ -540,50 +546,80 @@ function kbParseRoster(text){
  const R=kbSplit(text);let hi=-1;const c={};
  for(let i=0;i<R.length;i++){const r=R[i];if(r.some(x=>x.startsWith('氏名'))&&r.includes('利用開始')){hi=i;r.forEach((x,j)=>{if(x.startsWith('氏名')&&!x.includes('かな')&&c.name===undefined)c.name=j;if(x==='利用開始')c.start=j;if(x==='利用終了日')c.end=j;if(x==='ID')c.id=j});break}}
  if(hi<0)return{err:'「氏名」と「利用開始」の見出しの行が見つかりません。かべなしの「利用者」の一覧（または「一覧出力」のCSV）を入れてください。'};
- const users=[];R.slice(hi+1).forEach(r=>{const nm0=(r[c.name]||'').replace(/\s*\[.*?\]\s*$/,'').trim();const nm=nm0.replace(/^[ぁ-ゖー]+\s+(?=\S)/,'')||nm0;if(!nm)return;if(c.id!==undefined&&!/^\d+$/.test(r[c.id]||''))return;
+ const users=[];R.slice(hi+1).forEach(r=>{const nm0=(r[c.name]||'').replace(/\s*\[.*?\]\s*$/,'').trim();const nm=nm0.replace(/^([ぁ-ゖー]+\s+)+(?=\S)/,'')||nm0;if(!nm)return;if(c.id!==undefined&&!/^\d+$/.test(r[c.id]||''))return;
   users.push({name:nm,start:kbDate(r[c.start]),end:kbDate(r[c.end])})});
  return{users}}
+// 利用者行先（送迎の基本：基本迎え先・基本送り先）
+function kbParseTransport(text){
+ const R=kbSplit(text);let hi=-1,nameC=-1,pc=-1,dc=-1,idC=-1;
+ for(let i=0;i<R.length;i++){const r=R[i];const p=r.indexOf('基本迎え先');if(p>=0&&r.includes('基本送り先')){hi=i;pc=p;dc=r.indexOf('基本送り先');idC=r.indexOf('ID');nameC=r.findIndex(x=>x.startsWith('利用者名')&&!x.includes('かな'));break}}
+ if(hi<0)return{err:'「基本迎え先」「基本送り先」の見出しが見つかりません。かべなしの「送迎 → 利用者行先」の表を入れてください。'};
+ const users=[];R.slice(hi+1).forEach(r=>{if(idC>=0&&!/^\d+$/.test(r[idC]||''))return;const nm=(nameC>=0?r[nameC]:'')||'';if(!nm)return;users.push({name:nm,id:idC>=0?r[idC]:'',pick:!!(r[pc]||''),drop:!!(r[dc]||'')})});
+ return{users}}
 function kbCur(){return S.months[S.mi]}
+function kbMonthOf(y,m){return S.months.find(x=>x.y===y&&x.m===m)||null}
+function kbPrevYM(mo){return mo.m===1?{y:mo.y-1,m:12}:{y:mo.y,m:mo.m-1}}
 function kbTrips(mo,maxDay,names){let n=0;mo.users.forEach(p=>{if(names&&!names.has(kbNorm(p.name)))return;for(let d=1;d<=maxDay;d++){if(p.u[d]!=='通所')continue;const r=p.r[d]||'往復';n+=r==='往復'?2:(r==='迎えのみ'||r==='送りのみ')?1:0}});return n}
-function kbRead(){return{u:(document.getElementById('kb_ut')||{}).value||'',s:(document.getElementById('kb_st')||{}).value||'',r:(document.getElementById('kb_rt')||{}).value||'',blank:!!(document.getElementById('kb_blank')||{}).checked}}
+function kbRead(){const g=id=>(document.getElementById(id)||{}).value||'';return{u:g('kb_ut'),s:g('kb_st'),r:g('kb_rt'),p:g('kb_pt'),t:g('kb_tt'),blank:!!(document.getElementById('kb_blank')||{}).checked,over:!!(document.getElementById('kb_over')||{}).checked}}
+// 曜日パターンを、かべなしの実績（先月＋今月）から決める
+function kbInferPat(u,months){const pat={};for(let w=0;w<7;w++){let occ=0,t=0,z=0;
+  months.forEach(M=>{const dim2=new Date(M.y,M.m,0).getDate();for(let d=1;d<=Math.min(dim2,M.maxDay||dim2);d++){if((M.closed||[]).includes(d))continue;if(new Date(M.y,M.m-1,d).getDay()!==w)continue;occ++;const v=(M.marks||{})[d];if(v==='通所')t++;else if(v==='在宅')z++}});
+  if(occ>=2&&t+z>=2&&(t+z)/occ>=0.6)pat[w]=t>=z?'通所':'在宅'}
+ return pat}
 function kbPlan(){const mo=kbCur(),v=kbRead();const o={mo,v,errs:[],lines:[]};
  if(v.r.trim()){o.R=kbParseRoster(v.r);if(o.R.err)o.errs.push('利用者名簿：'+o.R.err)}
  if(v.u.trim()){o.U=kbParseUsage(v.u,mo);if(o.U.err)o.errs.push('利用日：'+o.U.err)}
+ if(v.p.trim()){const py=kbPrevYM(mo);o.PM=kbMonthOf(py.y,py.m)||{y:py.y,m:py.m,closed:[]};o.P=kbParseUsage(v.p,o.PM);if(o.P.err){o.errs.push('先月の利用日：'+o.P.err);o.P=null}}
+ if(v.t.trim()){o.T=kbParseTransport(v.t);if(o.T.err)o.errs.push('送迎の基本：'+o.T.err)}
  if(v.s.trim()){o.S=kbParseStaff(v.s,mo);if(o.S.err)o.errs.push('職員の勤怠：'+o.S.err)}
  if(!v.r.trim()&&!v.u.trim()&&!v.s.trim())o.errs.push('どれか1つ以上、かべなしの表を入れてください。');
  const rn=S.roster.users.map(r=>kbNorm(r.name));
  if(o.R&&!o.R.err){const add=o.R.users.filter(u=>!rn.includes(kbNorm(u.name)));o.lines.push('利用者名簿：'+o.R.users.length+'人を読み取り。新しく名簿に入る人：'+(add.map(u=>u.name).join('、')||'なし')+'。利用開始日・終了日は、既にいる人も更新します。')}
- if(o.U&&!o.U.err){const known=new Set(rn);if(o.R&&!o.R.err)o.R.users.forEach(u=>known.add(kbNorm(u.name)));const add=o.U.users.filter(u=>!known.has(kbNorm(u.name)));let cnt=0;o.U.users.forEach(u=>Object.keys(u.marks).forEach(d=>{if(u.marks[d])cnt++}));
-  o.lines.push('利用日：'+o.U.users.length+'人・記録のある日 '+cnt+'件（1〜'+o.U.maxDay+'日）。名簿にない人：'+(add.map(u=>u.name).join('、')||'なし')+(add.length?'（利用日が入るため名簿に追加します）':''))
+ if(o.U&&!o.U.err){const known=new Set(rn);if(o.R&&!o.R.err)o.R.users.forEach(u=>known.add(kbNorm(u.name)));const add=o.U.users.filter(u=>!known.has(kbNorm(u.name)));let cnt=0,ml=0,mu=0,rd=0;o.U.users.forEach(u=>{Object.keys(u.marks).forEach(d=>{if(u.marks[d])cnt++});const n=Object.keys(u.meals).length;ml+=n;if(n)mu++;rd+=Object.keys(u.rides).filter(d=>u.rides[d]&&u.rides[d]!=='なし').length});
+  o.lines.push('利用日：'+o.U.users.length+'人・記録のある日 '+cnt+'件（1〜'+o.U.maxDay+'日）。名簿にない人：'+(add.map(u=>u.name).join('、')||'なし')+(add.length?'（利用日が入るため名簿に追加します）':''));
+  if(o.U.detail)o.lines.push('食事（お弁当）：'+mu+'人・延べ '+ml+'日分／送迎のある通所日：'+rd+'日分（迎え・送りの別も反映します）');else o.lines.push('（この表には、食事・送迎のくわしい印がありません。食事・送迎は、ブックマークで集めたデータから入ります）');
   if(o.U.unknown)o.lines.push('読み取れない記号が '+o.U.unknown+' マスありました（そのマスは変えません）。')}
+ if(o.U&&!o.U.err){const ms=[{y:mo.y,m:mo.m,marks:null,maxDay:o.U.maxDay,closed:mo.closed}];let np=0;o.pats={};o.U.users.forEach(u=>{const L=[{y:mo.y,m:mo.m,marks:u.marks,maxDay:o.U.maxDay,closed:mo.closed}];if(o.P){const pu=o.P.users.find(x=>kbNorm(x.name)===kbNorm(u.name));if(pu)L.unshift({y:o.PM.y,m:o.PM.m,marks:pu.marks,maxDay:99,closed:o.PM.closed||[]})}const p=kbInferPat(u,L);if(Object.keys(p).length){o.pats[kbNorm(u.name)]=p;np++}});
+  o.lines.push('曜日パターン（先月と今月の実績から、通所・在宅の曜日を決めます）：'+np+'人'+(o.P?'':'（先月の表がないので、今月だけで決めます）'))}
+ if(o.T&&!o.T.err)o.lines.push('送迎の基本（利用者行先）：'+o.T.users.length+'人。迎え先あり '+o.T.users.filter(x=>x.pick).length+'人・送り先あり '+o.T.users.filter(x=>x.drop).length+'人');
  if(o.S&&!o.S.err){const sn=S.roster.staff.map(r=>kbNorm(r.name));const miss=o.S.names.filter(n=>!sn.includes(kbNorm(n)));let cnt=0;o.S.names.forEach(n=>cnt+=Object.keys(o.S.cells[n]).length);
   o.lines.push('職員の勤怠：'+o.S.names.length+'人・記録のある日 '+cnt+'件（1〜'+o.S.maxDay+'日）。名簿にいない職員：'+(miss.join('、')||'なし')+(miss.length?'（職員は自動では追加しません。名簿に追加してから、もう一度取り込んでください）':''))
   if(o.S.unknown)o.lines.push('読み取れない勤務時間が '+o.S.unknown+' マスありました（そのマスは変えません）。')}
  return o}
 function kbPreview(){const o=kbPlan();const box=document.getElementById('kb_out');if(!box)return;
  box.innerHTML=(o.errs.length?'<p class="warn">'+o.errs.map(esc).join('<br>')+'</p>':'')+(o.lines.length?'<p>取り込み先：<b>'+o.mo.y+'年'+o.mo.m+'月</b><br>'+o.lines.map(esc).join('<br>')+'</p>':'')+((o.errs.length||!o.lines.length)?'':'<p class="note">この内容でよければ「取り込む」を押してください。取り込む前に、念のためバックアップも自動で保管されます。</p>')}
-function kbApply(){const o=kbPlan();const box=document.getElementById('kb_out');if(o.errs.length){kbPreview();return}
+// 1か月分の利用日・食事・送迎を、月のデータへ入れる
+function kbPutUsage(mo,U,opt,skip,cnt){
+ U.users.forEach(u=>{const p=mo.users.find(x=>kbNorm(x.name)===kbNorm(u.name));if(!p){skip.push(u.name+'（'+mo.m+'月は名簿に出ない期間です）');return}
+  p.m=p.m||{};
+  for(let d=1;d<=dim(mo);d++){const v=u.marks[d];if(v===undefined||v===null)continue;
+   if(mo.closed.includes(d)){if(v)skip.push(u.name+' '+mo.m+'/'+d+'（休所日）');continue}
+   if(v===''){if(opt.blank&&d<=U.maxDay){delete p.u[d];delete p.r[d];delete p.m[d];cnt.u++}continue}
+   p.u[d]=v;cnt.u++;
+   if(v==='通所'){if(U.detail&&u.rides[d]){p.r[d]=u.rides[d];cnt.r++}}else delete p.r[d];
+   if(U.detail){if(u.meals[d]&&v==='通所'){p.m[d]=1;cnt.m++}else delete p.m[d]}}
+  if(U.detail){let t=0,ml=0;for(const d in u.marks){if(u.marks[d]==='通所'){t++;if(u.meals[d])ml++}}if(t>0&&ml/t>=0.5)p.mh=1;else delete p.mh;mo.mealOn=true;mo.mealMax=U.maxDay}})}
+function kbApply(){const o=kbPlan();if(o.errs.length){kbPreview();return}
  const mo=o.mo;const log=[];const cap=window.LIC&&window.LIC.pl&&window.LIC.pl.max;
  try{abRun()}catch(e){}
- // 1) 名簿
+ // 1) 名簿（追加・開始日・終了日）＋曜日パターン
+ let npat=0;
  rosterChange(()=>{
   const first=S.months.length?monthFirst(S.months[0]):'';
-  if(o.R&&!o.R.err)o.R.users.forEach(u=>{let r=S.roster.users.find(x=>kbNorm(x.name)===kbNorm(u.name));
-   if(!r){if(cap&&S.roster.users.filter(x=>rActive(x,mo)).length>=cap){log.push('「'+u.name+'」は契約の上限人数のため追加しませんでした');return}
-    r={name:u.name,group:'',start:u.start||'',from:(u.start&&u.start>first)?u.start:'',to:'',pat:{},rpat:{}};S.roster.users.push(r);log.push('名簿に追加：'+u.name)}
-   else if(u.start)r.start=u.start;
-   if(u.end)r.to=u.end});
-  if(o.U&&!o.U.err)o.U.users.forEach(u=>{if(!S.roster.users.some(x=>kbNorm(x.name)===kbNorm(u.name))){
-   if(cap&&S.roster.users.filter(x=>rActive(x,mo)).length>=cap){log.push('「'+u.name+'」は契約の上限人数のため追加しませんでした');return}
-   S.roster.users.push({name:u.name,group:'',start:'',from:monthFirst(mo),to:'',pat:{},rpat:{}});log.push('名簿に追加：'+u.name)}})});
- // 2) 利用日
- let nu=0,ns=0;const skip=[];
- if(o.U&&!o.U.err)o.U.users.forEach(u=>{const p=mo.users.find(x=>kbNorm(x.name)===kbNorm(u.name));if(!p){skip.push(u.name+'（この月は名簿に出ない期間です）');return}
-  for(let d=1;d<=dim(mo);d++){const v=u.marks[d];if(v===undefined||v===null)continue;
-   if(mo.closed.includes(d)){if(v)skip.push(u.name+' '+d+'日（休所日）');continue}
-   if(v===''){if(o.v.blank&&d<=o.U.maxDay){delete p.u[d];delete p.r[d];nu++}continue}
-   p.u[d]=v;if(v!=='通所')delete p.r[d];nu++}});
+  const addU=(name,start)=>{if(cap&&S.roster.users.filter(x=>rActive(x,mo)).length>=cap){log.push('「'+name+'」は契約の上限人数のため追加しませんでした');return null}
+   const r={name,group:'',start:start||'',from:(start&&start>first)?start:(start?'':monthFirst(mo)),to:'',pat:{},rpat:{}};S.roster.users.push(r);log.push('名簿に追加：'+name);return r};
+  if(o.R&&!o.R.err)o.R.users.forEach(u=>{let r=S.roster.users.find(x=>kbNorm(x.name)===kbNorm(u.name));if(!r)r=addU(u.name,u.start);else if(u.start)r.start=u.start;if(r&&u.end)r.to=u.end});
+  if(o.U&&!o.U.err)o.U.users.forEach(u=>{if(!S.roster.users.some(x=>kbNorm(x.name)===kbNorm(u.name))){const r=addU(u.name,'');if(r){r.from=monthFirst(mo);const pmo=o.P&&o.PM?kbMonthOf(o.PM.y,o.PM.m):null;if(pmo&&o.P.users.some(x=>kbNorm(x.name)===kbNorm(u.name)&&Object.values(x.marks).some(Boolean)))r.from=monthFirst(pmo)}}});
+  if(o.pats)Object.keys(o.pats).forEach(k=>{const r=S.roster.users.find(x=>kbNorm(x.name)===k);if(!r)return;const had=Object.keys(r.pat||{}).length>0;if(had&&!o.v.over)return;
+   r.pat=Object.assign({},o.pats[k]);r.rpat={};const tu=o.T&&!o.T.err?o.T.users.find(x=>kbNorm(x.name)===k):null;
+   if(tu){const rv=tu.pick&&tu.drop?'往復':tu.pick?'迎えのみ':tu.drop?'送りのみ':'なし';Object.keys(r.pat).forEach(w=>{if(r.pat[w]==='通所'&&rv!=='往復')r.rpat[w]=rv})}
+   npat++})});
+ // 2) 利用日・食事・送迎（今月＋先月）
+ const cnt={u:0,r:0,m:0},skip=[];
+ if(o.P&&!o.P.err){const pm=kbMonthOf(o.PM.y,o.PM.m);if(pm)kbPutUsage(pm,o.P,o.v,skip,cnt)}
+ if(o.U&&!o.U.err)kbPutUsage(mo,o.U,o.v,skip,cnt);
  // 3) 職員の勤怠
+ let ns=0;
  if(o.S&&!o.S.err)o.S.names.forEach(n=>{const p=mo.staff.find(x=>kbNorm(x.name)===kbNorm(n));if(!p){skip.push('職員 '+n+'（名簿にいないため入れませんでした）');return}
   for(let d=1;d<=dim(mo);d++){const v=o.S.cells[n][d];
    if(!v){if(o.v.blank&&d<=o.S.maxDay&&!mo.closed.includes(d)&&p.d[d]){delete p.d[d];ns++}continue}
@@ -591,17 +627,20 @@ function kbApply(){const o=kbPlan();const box=document.getElementById('kb_out');
    p.d[d]=v;ns++}});
  capture();materializeAll();save();
  let cmp='';if(o.U&&!o.U.err&&o.U.maxDay){const kt=Object.keys(o.U.ride).filter(d=>+d<=o.U.maxDay).reduce((a,d)=>a+o.U.ride[d],0);const at=kbTrips(mo,o.U.maxDay,new Set(o.U.users.map(u=>kbNorm(u.name))));
-  cmp='<p>照合（送迎、1〜'+o.U.maxDay+'日）：かべなし「送迎加算」 '+kt+'回 ／ らくべんりー（片道） '+at+'回 '+(kt===at?'→ <b style="color:#1c6b44">一致</b>':'→ <b class="warn">ちがいます。送迎の行き先の有無（迎えのみ・送りのみ）を、①利用日のタブで確認してください</b>')+'</p>'}
- window.__kbMsg='<p><b>取り込みました</b>（'+mo.y+'年'+mo.m+'月）：利用日 '+nu+'マス、職員の勤怠 '+ns+'マスを反映。'+(log.length?'<br>'+log.map(esc).join('<br>'):'')+(skip.length?'<br><span class="warn">入れなかったもの：'+skip.map(esc).join('、')+'</span>':'')+'</p>'+cmp;
+  cmp='<p>照合（送迎、1〜'+o.U.maxDay+'日）：かべなし「送迎加算」 '+kt+'回 ／ らくべんりー（片道） '+at+'回 '+(kt===at?'→ <b style="color:#1c6b44">一致</b>':'→ <b class="warn">ちがいます。①利用日のタブで、迎え・送りの別を確認してください</b>')+'</p>';
+  if(o.U.detail){const km=Object.keys(o.U.meal).filter(d=>+d<=o.U.maxDay).reduce((a,d)=>a+o.U.meal[d],0);let am=0;mo.users.forEach(p=>{if(!o.U.users.some(u=>kbNorm(u.name)===kbNorm(p.name)))return;for(let d=1;d<=o.U.maxDay;d++)if(p.m&&p.m[d]&&p.u[d]==='通所')am++});cmp+='<p>照合（食事、1〜'+o.U.maxDay+'日）：かべなし「食事提供」 '+km+'食 ／ らくべんりー '+am+'食 '+(km===am?'→ <b style="color:#1c6b44">一致</b>':'→ <b class="warn">ちがいます</b>')+'</p>'}}
+ window.__kbMsg='<p><b>取り込みました</b>（'+mo.y+'年'+mo.m+'月）：利用日 '+cnt.u+'マス（送迎 '+cnt.r+'日・食事 '+cnt.m+'日）、曜日パターン '+npat+'人、職員の勤怠 '+ns+'マスを反映。'+(log.length?'<br>'+log.map(esc).join('<br>'):'')+(skip.length?'<br><span class="warn">入れなかったもの：'+skip.map(esc).join('、')+'</span>':'')+'</p>'+cmp;
  ui()}
 function kbCard(mo){const m=window.__kbMsg||'';return `<div class="card" id="kbcard" style="border:2px solid #2e8b6a"><b>かべなしクラウドから取り込む</b>
- <p class="note">かべなしの画面の表をコピーして貼る（またはCSVを選ぶ）と、名簿・利用日・職員の勤怠が入ります。取り込み先は <b>${mo.y}年${mo.m}月</b>（上の月のタブで切り替えます）。<br>どこをコピーするか：①かべなしの「利用者」一覧 ②「月間状況」の表 ③「スタッフ → 勤怠」の表。表の上で、ドラッグして全体を選び、コピーします。</p>
+ <p class="note">かべなしの画面の表をコピーして貼る（またはCSVを選ぶ）と、名簿・利用日・食事・送迎・職員の勤怠が入ります。取り込み先は <b>${mo.y}年${mo.m}月</b>（上の月のタブで切り替えます）。<br>どこをコピーするか：①かべなしの「利用者」一覧 ②「月間状況」の表 ③「スタッフ → 勤怠」の表。表の上で、ドラッグして全体を選び、コピーします。<br>※食事・送迎のくわしい印は、画面のコピーには入りません。<b>下の「自動で集める」を使うと、食事・送迎・曜日パターンまで入ります。</b></p>
  ${m}
  ${kbBm()}
  <table class="t" style="width:100%"><tr><th style="width:150px">①利用者名簿</th><td><textarea id="kb_rt" rows="2" style="width:100%" placeholder="かべなしの「利用者」一覧の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_rt" accept=".csv,.txt,.tsv"></td></tr>
  <tr><th>②利用日（月間状況）</th><td><textarea id="kb_ut" rows="2" style="width:100%" placeholder="かべなしの「月間状況」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_ut" accept=".csv,.txt,.tsv"></td></tr>
- <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr></table>
- <p><label><input type="checkbox" id="kb_blank"> 表で空欄の日は、らくべんりーも「なし」にする（入れないと、今の入力を残します。おすすめは入れない）</label></p>
+ <tr><th>③職員の勤怠</th><td><textarea id="kb_st" rows="2" style="width:100%" placeholder="かべなしの「スタッフ → 勤怠」の表を貼る"></textarea><br><input type="file" class="kbf" data-t="kb_st" accept=".csv,.txt,.tsv"></td></tr>
+ <tr><th>④先月の月間状況<br><small>（曜日パターン用・なくてもよい）</small></th><td><textarea id="kb_pt" rows="1" style="width:100%" placeholder="かべなしで1つ前の月を表示して、月間状況の表を貼る"></textarea></td></tr>
+ <tr><th>⑤利用者行先<br><small>（送迎の基本・なくてもよい）</small></th><td><textarea id="kb_tt" rows="1" style="width:100%" placeholder="かべなしの「送迎 → 利用者行先」の表を貼る"></textarea></td></tr></table>
+ <p><label><input type="checkbox" id="kb_blank"> 表で空欄の日は、らくべんりーも「なし」にする（入れないと、今の入力を残します。おすすめは入れない）</label><br><label><input type="checkbox" id="kb_over"> すでに曜日パターンがある人も、かべなしの実績で入れ直す（入れないと、パターンが空の人だけ入ります）</label></p>
  <p><button id="kb_prev">内容を確認</button> <button id="kb_go" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a">取り込む</button></p><div id="kb_out"></div></div>`}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
  if(t.id==='kb_prev'){window.__kbMsg='';kbPreview();return}
@@ -613,8 +652,8 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.classLis
 // ---------- かべなし → らくべんりー 自動で集める（ブックマークから受け取る） ----------
 function kbBm(){if(!/^https?:/.test(location.protocol))return '<p class="note">（「自動で集める」機能は、公開ページ（https）で使えます。）</p>';
  const O=location.origin,P=O+location.pathname;
- const code="(async()=>{if(location.hostname!=='www.project-rin.net'){alert('かべなしクラウドの画面（ログインした状態）で押してください');return}const w=window.open('"+P+"');try{const g=async u=>{const r=await fetch(u,{credentials:'include'});const d=new DOMParser().parseFromString(await r.text(),'text/html');return{t:d.getElementById('main-list-table')||d.getElementById('user-list-table'),x:d.body.textContent}};const f=t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\\s+/g,' ').trim()).join('\\t')).join('\\n');const U=await g('/rin/monthlyUsageList'),S=await g('/rin/staffRecordMonthly'),L=await g('/rin/userList');if(!U.t||!S.t||!L.t){alert('かべなしの表を読めませんでした。ログインしているか確認してください');if(w)w.close();return}const ym=U.x.match(/(20\\d\\d)年\\s*(\\d{1,2})月/)||[];const D={type:'kabenashi',y:+ym[1],m:+ym[2],usage:f(U.t),staff:f(S.t),roster:f(L.t)};const h=e=>{if(e.source===w&&e.data&&e.data.type==='lico-ready'){window.removeEventListener('message',h);w.postMessage(D,'"+O+"')}};window.addEventListener('message',h)}catch(e){alert('読み取りに失敗しました：'+e);if(w)w.close()}})()";
- return '<p><b>自動で集める（おすすめ）</b>：下の緑のボタンを、ブックマークバーへドラッグして登録します（最初の1回だけ）。あとは、かべなしクラウドにログインした画面で、そのブックマークを押すと、名簿・利用日・職員の勤怠を集めて、この画面が開きます。内容を確認して「取り込む」を押すだけです。</p><p><a id="kbbm" href="javascript:'+encodeURIComponent(code)+'" onclick="alert(\'このボタンは、ブックマークバーへドラッグして使います。かべなしクラウドの画面で押してください\');return false" style="display:inline-block;padding:8px 14px;background:#2e8b6a;color:#fff;border-radius:8px;font-weight:800;text-decoration:none">かべなし → らくべんりー</a></p>'}
+ const code="(async()=>{if(location.hostname!=='www.project-rin.net'){alert('かべなしクラウドの画面（ログインした状態）で押してください');return}const w=window.open('"+P+"');try{const T=async u=>{const r=await fetch(u,{credentials:'include'});return new DOMParser().parseFromString(await r.text(),'text/html')};const Q=async(u,o)=>{const r=await fetch(u,{method:'POST',body:new URLSearchParams(o),credentials:'include'});return new DOMParser().parseFromString(await r.text(),'text/html')};const big=d=>[...d.querySelectorAll('table')].sort((a,b)=>b.rows.length-a.rows.length)[0];const f=t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\\s+/g,' ').trim()).join('\\t')).join('\\n');const U=await T('/rin/monthlyUsageList'),S=await T('/rin/staffRecordMonthly'),L=await T('/rin/userList'),V=await T('/rin/userTransport');const tu=U.getElementById('main-list-table'),ts=S.getElementById('main-list-table'),tl=L.getElementById('user-list-table'),tv=big(V);if(!tu||!ts||!tl||!tv){alert('かべなしの表を読めませんでした。ログインしているか確認してください');if(w)w.close();return}const ym=U.body.textContent.match(/(20\\d\\d)年\\s*(\\d{1,2})月/)||[];const y=+ym[1],m=+ym[2];const pad=n=>String(n).padStart(2,'0');const pm=m===1?[y-1,12]:[y,m-1];const base={serviceId:'all',groupId:'',simpleView:'false',isShowLunchResultArea:'false',isShowSougeiKasanResultArea:'false',isShowShisetugaiKasanResultArea:'false',isShowShisetsugaiShienResultArea:'false',isShowIkouJunbiKasanResultArea:'false'};let prev='';try{const pd=await Q('/rin/monthlyUsageList/preMonth',{...base,usageRecordDate:y+'-'+pad(m)+'-05',year:String(y),month:String(m)});const pt=pd.getElementById('main-list-table');if(pt&&pd.body.textContent.indexOf(pm[0]+'年'+pm[1]+'月')>=0)prev=f(pt);await Q('/rin/monthlyUsageList/nextMonth',{...base,usageRecordDate:pm[0]+'-'+pad(pm[1])+'-05',year:String(pm[0]),month:String(pm[1])})}catch(e){}const D={type:'kabenashi',y,m,usage:f(tu),prev,staff:f(ts),roster:f(tl),transport:f(tv)};const h=e=>{if(e.source===w&&e.data&&e.data.type==='lico-ready'){window.removeEventListener('message',h);w.postMessage(D,'"+O+"')}};window.addEventListener('message',h)}catch(e){alert('読み取りに失敗しました：'+e);if(w)w.close()}})()";
+ return '<p><b>自動で集める（おすすめ）</b>：下の緑のボタンを、ブックマークバーへドラッグして登録します（最初の1回だけ）。あとは、かべなしクラウドにログインした画面で、そのブックマークを押すと、名簿・利用日・食事・送迎・曜日パターン・職員の勤怠を集めて、この画面が開きます。内容を確認して「取り込む」を押すだけです。</p><p><a id="kbbm" href="javascript:'+encodeURIComponent(code)+'" onclick="alert(\'このボタンは、ブックマークバーへドラッグして使います。かべなしクラウドの画面で押してください\');return false" style="display:inline-block;padding:8px 14px;background:#2e8b6a;color:#fff;border-radius:8px;font-weight:800;text-decoration:none">かべなし → らくべんりー</a></p>'}
 window.__kbIncoming=null;
 window.addEventListener('message',e=>{if(e.origin!=='https://www.project-rin.net')return;const d=e.data;if(!d||d.type!=='kabenashi'||typeof d.usage!=='string')return;window.__kbIncoming=d});
 setInterval(()=>{const d=window.__kbIncoming;if(!d||!document.getElementById('msel')||!S||!S.roster)return;window.__kbIncoming=null;try{kbReceive(d)}catch(e){}},600);
@@ -622,7 +661,7 @@ try{if(window.opener&&window.opener!==window)window.opener.postMessage({type:'li
 function kbReceive(d){const i=S.months.findIndex(m=>m.y===d.y&&m.m===d.m);
  if(i<0)window.__kbMsg='<p class="warn">かべなしの月（'+d.y+'年'+d.m+'月）が、らくべんりーにありません。</p>';
  else{S.mi=i;window.__kbMsg='<p><b>かべなしから受け取りました</b>（'+d.y+'年'+d.m+'月）。下で内容を確認して、「取り込む」を押してください。</p>'}
- S.tab='roster';ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
+ S.tab='roster';ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);set('kb_pt',d.prev);set('kb_tt',d.transport);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
 // 自動バックアップ（IndexedDB の世代保管＋選んだファイルへの自動保存）
 function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
 async function abPut(k,v){const db=await abOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
