@@ -70,7 +70,7 @@ const RENEW_URL='';   // 自動発行のWorkerを公開したら、そのURL（�
 const SALT='timepop-lico-';
 const KEY='lico_shift_app_v1';
 const DEF={ftWeekH:40,ftDays:5,baseUsers:18,ratio:10,dayBasis:'actual',basisV2:1,minStaff:2,h916:6,days916:5,
- region:10,labor:57,baseUnits:512,unitPrice:10.57,kaizen:0,kaizenFrom:'',rideUnits:10,
+ region:10,labor:57,baseUnits:512,unitPrice:10.57,kaizen:0,kaizenFrom:'',rideUnits:10,openFrom:'2026-11',openMonths:6,openRate:90,
  adds:[],caps:{}};
 const CAT=[
  {id:'sen3',name:'福祉専門職員配置等加算（Ⅰ）',u:15,per:'day',n:'常勤の福祉専門職員が35%以上'},
@@ -365,11 +365,11 @@ function billing(mo){
   rows.push({name:u.name,tsu,zai,use,trips,meal:mealN,units,sho,kes});T.days+=use;T.trips+=trips;T.meal=(T.meal||0)+mealN;T.units+=units});
  let once=0;CAT.forEach(c=>{const o=s.cat[c.id];if(o&&o.on&&c.per==='once'&&T.days>0)once+=(o.units??c.u)});T.units+=once;
  const kzr=(s.kaizenFrom&&(mo.y+'-'+String(mo.m).padStart(2,'0'))<s.kaizenFrom)?0:s.kaizen;const kz=T.units*kzr/100;const totalUnits=T.units+kz;
- const gz=+((S.genzan||{})[mo.y+'-'+mo.m])||0;const totalBefore=Math.floor(totalUnits*s.unitPrice);const total=Math.floor(totalUnits*(1-gz/100)*s.unitPrice);
+ const gz=+((S.genzan||{})[mo.y+'-'+mo.m])||0;const totalBefore=Math.floor(totalUnits*s.unitPrice);const total=Math.floor(totalUnits*(1-gz/100)*s.unitPrice);const ymk=mo.y*12+mo.m-1,of=(s.openFrom||'').match(/^(\d{4})-(\d{2})$/),opn=of?(ymk>=(+of[1])*12+(+of[2])-1&&ymk<(+of[1])*12+(+of[2])-1+(+s.openMonths||0)):false,op=opn?(+s.openRate||100):100;
  // 利用者負担（上限額：設定。0＝負担なし）：10%と上限の小さいほう
  let burden=0;rows.forEach(r=>{const share=Math.floor(r.units*(1+kzr/100)*s.unitPrice);const shareG=Math.floor(share*(1-gz/100));const tenth=Math.floor(shareG/10);
-  const cap=(s.caps[mo.y+'-'+mo.m+'|'+r.name]??s.caps[r.name]??0);r.share=share;r.shareG=shareG;r.cap=cap;r.burden=cap===0?0:Math.min(tenth,cap);r.claim=shareG-r.burden;burden+=r.burden});
- return{rows,T,kz,kzr,totalUnits,total,totalBefore,gz,burden,claim:total-burden}}
+  const cap=(s.caps[mo.y+'-'+mo.m+'|'+r.name]??s.caps[r.name]??0);r.share=share;r.shareG=shareG;r.cap=cap;r.burden=cap===0?0:Math.min(tenth,cap);r.claim=Math.floor(shareG*op/100)-r.burden;burden+=r.burden});
+ return{rows,T,kz,kzr,totalUnits,total,totalBefore,gz,op,burden,claim:Math.floor(total*op/100)-burden}}
 // ---------- UI ----------
 function ui(){
  capture();materializeAll();
@@ -478,7 +478,7 @@ function vBill(mo){const b=billing(mo),s=S.settings;
  <div class="kpi"><small>減算（人員欠如などの率 %）</small><b>−${yen(b.totalBefore-b.total)}</b><small><input class="i" style="width:60px" type="number" min="0" max="100" step="1" data-gz="1" value="${b.gz}"> ％（0＝減算なし）</small></div>
  <div class="kpi"><small>請求額（10割・減算後）</small><b>${yen(b.total)}</b><small>この金額から利用者負担を引きます</small></div>
  <div class="kpi"><small>利用者負担（合計）</small><b>${yen(b.burden)}</b><small>上限額は下の表で設定</small></div>
- <div class="kpi good"><small>国保連への請求（給付費）</small><b>${yen(b.claim)}</b><small>＝総費用額−利用者負担（かべなしの「給付費」と同じ）。負担上限0円の人は、全額が国保連への請求になります　入金予定：${payTxt}</small></div></div>
+ <div class="kpi good"><small>国保連への請求（給付費）</small><b>${yen(b.claim)}</b><small>＝総費用額${b.op<100?'の'+b.op+'%（開所から'+s.openMonths+'か月間の調整）':''}−利用者負担。負担上限0円の人は、負担なしです　入金予定：${payTxt}</small></div></div>
  <div class="card"><table class="t"><tr><th>利用者さん</th><th>通所</th><th>在宅</th><th>利用日数</th><th>送迎(片道)</th>${mo.mealOn?'<th>食事</th>':''}<th>初期加算の日数</th><th>欠席時対応</th><th>単位数</th><th>金額(10割・減算前)</th><th>金額(10割・減算後)</th><th>負担上限(円)</th><th>利用者負担</th><th>給付費（国保連への請求）</th></tr>`;
  b.rows.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td><td>${r.tsu}</td><td>${r.zai}</td><td>${r.use}</td><td>${r.trips}</td>${mo.mealOn?'<td>'+(r.meal||0)+'</td>':''}<td>${r.sho||0}</td><td>${r.kes||0}</td><td>${Math.round(r.units).toLocaleString()}</td><td>${yen(r.share)}</td><td>${yen(r.shareG)}</td><td><input class="i" style="width:80px" type="number" data-cap="${esc(r.name)}" value="${r.cap}"></td><td>${yen(r.burden)}</td><td>${yen(r.claim)}</td></tr>`});
  h+=`<tr><th>合計</th><th></th><th></th><th>${b.T.days}</th><th>${b.T.trips}</th>${mo.mealOn?'<th>'+(b.T.meal||0)+'</th>':''}<th>${b.rows.reduce((a,r)=>a+(r.sho||0),0)}</th><th>${b.rows.reduce((a,r)=>a+(r.kes||0),0)}</th><th>${Math.round(b.T.units).toLocaleString()}</th><th>${yen(b.totalBefore)}</th><th>${yen(b.total)}</th><th></th><th>${yen(b.burden)}</th><th>${yen(b.claim)}</th></tr></table>
@@ -492,7 +492,7 @@ function vSet(mo){const s=S.settings;
  return `<div class="card"><b>人員配置</b><br><br>${F('ftWeekH','常勤の週の勤務時間(h)')}${F('ftDays','常勤の週の勤務日数')}${F('baseUsers','利用者数（基準）')}${F('minStaff','1日の最低出勤人数')}${F('h916','「9〜16」の人の1日(h)')}${F('days916','その人の週の出勤日数')}
  <label class="f">人員配置の区分（今の区分）<select data-set="ratio"><option value="10" ${s.ratio==10?'selected':''}>10:1（区分Ⅲ）</option><option value="7.5" ${s.ratio==7.5?'selected':''}>7.5:1（区分Ⅱ）</option></select></label>
  <label class="f">人員配置の計算に使う利用者数<select data-set="dayBasis"><option value="base" ${s.dayBasis==='base'?'selected':''}>基準の人数（「利用者数（基準）」の欄）</option><option value="actual" ${s.dayBasis==='actual'?'selected':''}>実際の利用人数（日ごとは、その日。月全体は、1日平均）</option></select></label></div>
- <div class="card"><b>請求（仮の値。要確認）</b><br><br>${F('baseUnits','基本の単位数（1日）')}${F('unitPrice','1単位の単価(円)','number','0.01')}${F('kaizen','処遇改善の加算率(%)（届出していなければ0）','number','0.1')}<label class="f">処遇改善を入れ始める月<input class="i" type="month" data-kfrom="1" value="${s.kaizenFrom||''}"></label><div style="margin:6px 0 14px;padding:10px;border:1px dashed var(--line);border-radius:8px"><b>地域区分から単価を計算（目安）</b><br>
+ <div class="card"><b>請求（仮の値。要確認）</b><br><br>${F('baseUnits','基本の単位数（1日）')}${F('unitPrice','1単位の単価(円)','number','0.01')}${F('kaizen','処遇改善の加算率(%)（届出していなければ0）','number','0.1')}<label class="f">開所から半年間の請求率（%）<input class="i" type="number" min="0" max="100" data-set="openRate" value="${s.openRate}"></label><label class="f">開所月（この月から、下の月数だけ）<input class="i" type="month" data-open="1" value="${s.openFrom||''}"></label><label class="f">調整する月数<input class="i" type="number" min="0" data-set="openMonths" value="${s.openMonths}"></label><label class="f">処遇改善を入れ始める月<input class="i" type="month" data-kfrom="1" value="${s.kaizenFrom||''}"></label><div style="margin:6px 0 14px;padding:10px;border:1px dashed var(--line);border-radius:8px"><b>地域区分から単価を計算（目安）</b><br>
  <label class="f">市区町村（確認済みのもの）<select data-city="1"><option value="">選ばない</option>${CITIES.map(c=>`<option value="${c[1]}">${c[0]}（${c[1]}%）</option>`).join('')}</select></label>
  <label class="f">地域区分（上乗せ割合）<select data-reg="1"><option value="">選ぶ</option>${[['1級地',20],['2級地',16],['3級地',15],['4級地',12],['5級地',10],['6級地',6],['7級地',3],['その他',0]].map(([n,r])=>`<option value="${r}" ${String(s.region)===String(r)&&s.region!==''?'selected':''}>${n}（${r}%）</option>`).join('')}</select></label>
  <label class="f">人件費割合（%）<input class="i" type="number" data-set="labor" value="${s.labor}"></label>
@@ -821,6 +821,7 @@ document.addEventListener('change',e=>{const t=e.target,mo=S.months[S.mi];
  if(t.dataset.set){const k=t.dataset.set;S.settings[k]=(k==='dayBasis')?t.value:+t.value;ui();return}
  if(t.dataset.city!==undefined){if(t.value!==''){S.settings.region=+t.value;S.settings.labor=57}ui();return}
  if(t.id==='autoprop'){S.autoProp=t.checked;save();return}
+ if(t.dataset.open){S.settings.openFrom=t.value||'';ui();return}
  if(t.dataset.kfrom){S.settings.kaizenFrom=t.value||'';ui();return}
  if(t.dataset.reg){S.settings.region=t.value===''?'':+t.value;ui();return}
  if(t.dataset.con){const c=S.settings.cat[t.dataset.con]=S.settings.cat[t.dataset.con]||{};c.on=t.checked;ui();return}
