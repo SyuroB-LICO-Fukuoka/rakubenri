@@ -102,7 +102,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(S&&S.tab==='staffing')S.tab='shift';
 if(S&&S.settings&&!S.settings.basisV2){S.settings.basisV2=1;S.settings.dayBasis='actual'}
 if(!S||!S.months){S={settings:JSON.parse(JSON.stringify(DEF)),months:JSON.parse(JSON.stringify(SEED)),mi:0,tab:'shift'}}
-S.settings=Object.assign({},DEF,S.settings);S.settings.cat=S.settings.cat||{};S.counts=S.counts||{};
+S.settings=Object.assign({},DEF,S.settings);S.settings.cat=S.settings.cat||{};S.counts=S.counts||{};S.genzan=S.genzan||{};
 function showSaved(ok,msg){let b=document.getElementById('savestat');if(!b){b=document.createElement('div');b.id='savestat';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:110;padding:6px 12px;border-radius:8px;font-size:13px;box-shadow:0 1px 4px #0003;cursor:default';document.body.appendChild(b)}
  const t=new Date();const hm=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0');
  if(ok){b.style.background='#e3f4ea';b.style.color='#1c6b44';b.style.border='1px solid #2e8b6a';b.textContent='✔ このブラウザに保存しました '+hm}
@@ -365,11 +365,11 @@ function billing(mo){
   rows.push({name:u.name,tsu,zai,use,trips,meal:mealN,units,sho,kes});T.days+=use;T.trips+=trips;T.meal=(T.meal||0)+mealN;T.units+=units});
  let once=0;CAT.forEach(c=>{const o=s.cat[c.id];if(o&&o.on&&c.per==='once'&&T.days>0)once+=(o.units??c.u)});T.units+=once;
  const kzr=(s.kaizenFrom&&(mo.y+'-'+String(mo.m).padStart(2,'0'))<s.kaizenFrom)?0:s.kaizen;const kz=T.units*kzr/100;const totalUnits=T.units+kz;
- const total=Math.floor(totalUnits*s.unitPrice);
+ const gz=+((S.genzan||{})[mo.y+'-'+mo.m])||0;const totalBefore=Math.floor(totalUnits*s.unitPrice);const total=Math.floor(totalUnits*(1-gz/100)*s.unitPrice);
  // 利用者負担（上限額：設定。0＝負担なし）：10%と上限の小さいほう
- let burden=0;rows.forEach(r=>{const share=Math.floor(r.units*(1+kzr/100)*s.unitPrice);const tenth=Math.floor(share/10);
-  const cap=(s.caps[mo.y+'-'+mo.m+'|'+r.name]??s.caps[r.name]??0);r.share=share;r.cap=cap;r.burden=cap===0?0:Math.min(tenth,cap);burden+=r.burden});
- return{rows,T,kz,kzr,totalUnits,total,burden,claim:total-burden}}
+ let burden=0;rows.forEach(r=>{const share=Math.floor(r.units*(1+kzr/100)*s.unitPrice);const shareG=Math.floor(share*(1-gz/100));const tenth=Math.floor(shareG/10);
+  const cap=(s.caps[mo.y+'-'+mo.m+'|'+r.name]??s.caps[r.name]??0);r.share=share;r.shareG=shareG;r.cap=cap;r.burden=cap===0?0:Math.min(tenth,cap);r.claim=shareG-r.burden;burden+=r.burden});
+ return{rows,T,kz,kzr,totalUnits,total,totalBefore,gz,burden,claim:total-burden}}
 // ---------- UI ----------
 function ui(){
  capture();materializeAll();
@@ -455,18 +455,35 @@ function vRoster(mo){const WDN=['月','火','水','木','金','土','日'],WI=[1
  <div class="card scroll"><b>利用者さん</b><table class="t" style="margin-top:6px"><tr><th>氏名</th><th>メモ</th><th>利用開始日</th><th>在籍の開始</th><th>終了日</th>${WDN.map(w=>`<th>${w}</th>`).join('')}<th>送迎</th><th></th></tr>`;
  S.roster.users.forEach((r,i)=>{const rv=(r.rpat||{})[WI.find(w=>(r.pat||{})[w]==='通所')]||'往復';h+=`<tr><td><input class="i" data-rs="users|${i}|name" value="${esc(r.name)}"></td><td><input class="i" style="width:150px" data-rs="users|${i}|group" value="${esc(r.group||'')}"></td><td><input class="i" style="width:128px" type="date" data-rs="users|${i}|start" value="${r.start||''}"></td><td><input class="i" style="width:128px" type="date" data-rs="users|${i}|from" value="${r.from||''}"></td><td><input class="i" style="width:128px" type="date" data-rs="users|${i}|to" value="${r.to||''}"></td>${WI.map(w=>`<td>${selU(i,w,(r.pat||{})[w])}</td>`).join('')}<td><select data-rr="${i}">${['往復','迎えのみ','送りのみ','なし'].map(o=>`<option ${rv===o?'selected':''}>${o}</option>`).join('')}</select></td><td><button data-rdel="users|${i}">削除</button></td></tr>`});
  return h+`</table><p><button data-radd="users">＋利用者さんを追加</button></p><p class="note">「利用開始日」は初期加算に使います。「在籍の開始」「終了日」は、その月から（まで）名簿に出るための日付です。曜日のパターンは、休所の日には入りません。</p></div>`}
+function gzCheck(mo,b){const s=S.settings,on=id=>!!(s.cat[id]&&s.cat[id].on),W=[];
+ const nm=a=>a.slice(0,5).join('、')+(a.length>5?'ほか':'');
+ const sho=b.rows.filter(r=>r.sho>0).map(r=>r.name);if(sho.length&&!on('shoki'))W.push('初期加算：初期加算の対象の利用者さん（'+nm(sho)+'）がいますが、設定で「初期加算」がオフです');
+ if((b.T.meal||0)>0&&!on('meal'))W.push('食事加算：この月に食事の利用日が'+b.T.meal+'日ありますが、設定で「食事提供体制加算」がオフです');
+ if(on('meal')&&(b.T.meal||0)===0&&b.T.days>0)W.push('食事加算：「食事提供体制加算」はオンですが、この月の食事の利用日が0日です（かべなしの取り込みを確認してください）');
+ if(b.T.trips>0&&!(s.rideUnits>0))W.push('送迎加算：送迎があるのに、設定の「送迎の単位数」が0です');
+ const nr=b.rows.filter(r=>r.tsu>0&&r.trips===0).map(r=>r.name);if(nr.length)W.push('送迎加算：通所の日があるのに、送迎が0回の利用者さんがいます（'+nm(nr)+'）。送迎なしで合っているか確認してください');
+ const ke=b.rows.filter(r=>r.kes>0).map(r=>r.name);if(ke.length&&!on('kesseki'))W.push('欠席時対応加算：欠席の日がある利用者さん（'+nm(ke)+'）がいますが、設定で「欠席時対応加算」がオフです');
+ if(b.rows.some(r=>r.zai>0)&&!on('zai'))W.push('在宅時生活支援サービス加算：在宅の利用日がありますが、設定でオフです（対象でなければ、このままで構いません）');
+ const z=CAT.filter(c=>on(c.id)&&((s.cat[c.id].units??c.u)===0)).map(c=>c.name);if(z.length)W.push('単位が0のまま：'+z.join('、')+'（オンですが、単位が0なので、金額に入りません）');
+ if(!(s.baseUnits>0)||!(s.unitPrice>0))W.push('基本の単位数、または1単位の単価が、0になっています');
+ return W}
+function gzWarn(mo,b){const W=gzCheck(mo,b);if(!W.length)return '<div class="card" style="background:#f1f8f4"><b>✔ 加算の設定チェック：もれは見つかりませんでした</b></div>';
+ const key=mo.y+'-'+mo.m+'|'+W.join('|');if(window.__gzAl!==key){window.__gzAl=key;setTimeout(()=>{try{alert('【加算の設定のもれ】\n\n'+W.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\n設定タブで確認してください')}catch(e){}},50)}
+ return '<div class="card" style="background:#fdecea;border:2px solid #c0392b"><b style="color:#c0392b">⚠ 加算の設定にもれがあるかもしれません（'+W.length+'件）</b><ul style="margin:6px 0 0 18px">'+W.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="note" style="margin:6px 0 0">設定タブの「加算を選ぶ」「送迎の単位数」を確認してください。</p></div>'}
 function vBill(mo){const b=billing(mo),s=S.settings;
  const adv=(y,m,k)=>{let mm=m+k,yy=y;while(mm>12){mm-=12;yy++}return {y:yy,m:mm}};const cm=adv(mo.y,mo.m,1),pm=adv(mo.y,mo.m,2);
  const payTxt=pm.y+'年'+pm.m+'月中旬',claimTxt=cm.y+'年'+cm.m+'月10日まで';
  let h=`<div class="card" style="background:#f1f8f4"><b>入金の流れ（${mo.y}年${mo.m}月にサービスを提供した分）</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:15px"><span class="kpi" style="padding:8px 12px"><small>① サービス提供</small><b>${mo.y}年${mo.m}月</b></span>→<span class="kpi" style="padding:8px 12px"><small>② 国保連へ請求</small><b>${claimTxt}</b></span>→<span class="kpi good" style="padding:8px 12px"><small>③ 入金予定（国保連から）</small><b>${payTxt}</b></span></div><p class="note" style="margin:8px 0 0">利用者さんの負担分（上限額の範囲）は、国保連とは別に、利用者さんから集めます。入金日は、国保連の支払予定表で確認してください（一般的な流れで表示しています）。</p></div>
- <div class="cards"><div class="kpi"><small>この月の請求額（10割）</small><b>${yen(b.total)}</b><small>${b.T.days}利用日／${Math.round(b.totalUnits).toLocaleString()}単位</small></div>
+ ${gzWarn(mo,b)}<div class="cards"><div class="kpi"><small>この月の請求額（10割・減算前）</small><b>${yen(b.totalBefore)}</b><small>${b.T.days}利用日／${Math.round(b.totalUnits/(1-b.gz/100)).toLocaleString()}単位</small></div>
+ <div class="kpi"><small>減算（人員欠如などの率 %）</small><b>−${yen(b.totalBefore-b.total)}</b><small><input class="i" style="width:60px" type="number" min="0" max="100" step="1" data-gz="1" value="${b.gz}"> ％（0＝減算なし）</small></div>
+ <div class="kpi"><small>請求額（10割・減算後）</small><b>${yen(b.total)}</b><small>この金額から利用者負担を引きます</small></div>
  <div class="kpi"><small>利用者負担（合計）</small><b>${yen(b.burden)}</b><small>上限額は下の表で設定</small></div>
  <div class="kpi good"><small>国保連への請求（9割ぶん）</small><b>${yen(b.claim)}</b><small>＝請求額−利用者負担　入金予定：${payTxt}</small></div></div>
- <div class="card"><table class="t"><tr><th>利用者さん</th><th>通所</th><th>在宅</th><th>利用日数</th><th>送迎(片道)</th>${mo.mealOn?'<th>食事</th>':''}<th>初期加算の日数</th><th>欠席時対応</th><th>単位数</th><th>金額(10割)</th><th>負担上限(円)</th><th>利用者負担</th></tr>`;
- b.rows.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td><td>${r.tsu}</td><td>${r.zai}</td><td>${r.use}</td><td>${r.trips}</td>${mo.mealOn?'<td>'+(r.meal||0)+'</td>':''}<td>${r.sho||0}</td><td>${r.kes||0}</td><td>${Math.round(r.units).toLocaleString()}</td><td>${yen(r.share)}</td><td><input class="i" style="width:80px" type="number" data-cap="${esc(r.name)}" value="${r.cap}"></td><td>${yen(r.burden)}</td></tr>`});
- h+=`<tr><th>合計</th><th></th><th></th><th>${b.T.days}</th><th>${b.T.trips}</th>${mo.mealOn?'<th>'+(b.T.meal||0)+'</th>':''}<th>${b.rows.reduce((a,r)=>a+(r.sho||0),0)}</th><th>${b.rows.reduce((a,r)=>a+(r.kes||0),0)}</th><th>${Math.round(b.T.units).toLocaleString()}</th><th>${yen(b.total)}</th><th></th><th>${yen(b.burden)}</th></tr></table>
+ <div class="card"><table class="t"><tr><th>利用者さん</th><th>通所</th><th>在宅</th><th>利用日数</th><th>送迎(片道)</th>${mo.mealOn?'<th>食事</th>':''}<th>初期加算の日数</th><th>欠席時対応</th><th>単位数</th><th>金額(10割・減算前)</th><th>金額(10割・減算後)</th><th>負担上限(円)</th><th>利用者負担</th><th>国保連への請求</th></tr>`;
+ b.rows.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td><td>${r.tsu}</td><td>${r.zai}</td><td>${r.use}</td><td>${r.trips}</td>${mo.mealOn?'<td>'+(r.meal||0)+'</td>':''}<td>${r.sho||0}</td><td>${r.kes||0}</td><td>${Math.round(r.units).toLocaleString()}</td><td>${yen(r.share)}</td><td>${yen(r.shareG)}</td><td><input class="i" style="width:80px" type="number" data-cap="${esc(r.name)}" value="${r.cap}"></td><td>${yen(r.burden)}</td><td>${yen(r.claim)}</td></tr>`});
+ h+=`<tr><th>合計</th><th></th><th></th><th>${b.T.days}</th><th>${b.T.trips}</th>${mo.mealOn?'<th>'+(b.T.meal||0)+'</th>':''}<th>${b.rows.reduce((a,r)=>a+(r.sho||0),0)}</th><th>${b.rows.reduce((a,r)=>a+(r.kes||0),0)}</th><th>${Math.round(b.T.units).toLocaleString()}</th><th>${yen(b.totalBefore)}</th><th>${yen(b.total)}</th><th></th><th>${yen(b.burden)}</th><th>${yen(b.claim)}</th></tr></table>
 <div class="scroll">${countUI(mo)}</div>
- <p class="note">計算：（利用日数×基本${s.baseUnits}単位＋送迎${s.rideUnits}単位×片道回数＋その他の加算）${b.kzr?'×（1＋処遇改善'+b.kzr+'%）':'（この月は処遇改善を入れていません）'}×単価${s.unitPrice}円。端数は円未満切り捨て。負担上限0円＝負担なし（生活保護・非課税など）。<br><span class="warn">※基本単位・送迎加算・単価は仮の値です。処遇改善は届出をしたら率を入れてください。実際の指定内容・福岡市の単価と合わせて、設定タブで直してください。欠席時対応加算など、ほかの加算は設定タブに追加できます。</span></p>
+ <p class="note">計算：（利用日数×基本${s.baseUnits}単位＋送迎${s.rideUnits}単位×片道回数＋その他の加算）${b.kzr?'×（1＋処遇改善'+b.kzr+'%）':'（この月は処遇改善を入れていません）'}${b.gz?'×（1−減算'+b.gz+'%）':''}×単価${s.unitPrice}円。端数は円未満切り捨て。負担上限0円＝負担なし（生活保護・非課税など）。<br><span class="warn">※基本単位・送迎加算・単価は仮の値です。処遇改善は届出をしたら率を入れてください。実際の指定内容・福岡市の単価と合わせて、設定タブで直してください。欠席時対応加算など、ほかの加算は設定タブに追加できます。</span></p>
  <p><button id="csv">この月の請求をCSVで保存</button></p></div>`;return h}
 function archUI(){const a=S.archive||{};const ks=Object.keys(a).sort();if(!ks.length)return '<p class="note">まだ保管された月はありません。</p>';
  return '<table class="t"><tr><th>月</th><th>保管した日時</th><th>請求額(10割)</th><th></th></tr>'+ks.map(k=>`<tr><td>${k.replace('-','年')}月</td><td>${a[k].at.slice(0,16).replace('T',' ')}</td><td>${yen(a[k].bill.total)}</td><td><button data-adl="${k}">ダウンロード</button></td></tr>`).join('')+'</table>'}
@@ -766,7 +783,7 @@ document.addEventListener('click',e=>{const t=e.target;const mo=S.months[S.mi];
  if(t.dataset.rdel){const [k,i]=t.dataset.rdel.split('|');const r=S.roster[k][+i];if(confirm('「'+r.name+'」を、すべての月から削除します（過去の月の記録も消えます）。辞めた日・利用をやめた日を入れる場合は、削除せず「終了日」を入れてください。よいですか？')){rosterChange(()=>{S.roster[k].splice(+i,1)});ui()}return}
  if(t.id==='aadd'){S.settings.adds.push({name:'新しい加算',units:0,per:'day'});ui();return}
  if(t.dataset.adel){S.settings.adds.splice(+t.dataset.adel,1);ui();return}
- if(t.id==='csv'){const b=billing(mo);const L=['利用者,通所,在宅,利用日数,送迎片道,単位数,金額(10割),負担上限,利用者負担'];b.rows.forEach(r=>L.push([r.name,r.tsu,r.zai,r.use,r.trips,Math.round(r.units),r.share,r.cap,r.burden].join(',')));L.push(['合計','','',b.T.days,b.T.trips,Math.round(b.T.units),b.total,'',b.burden].join(','));
+ if(t.id==='csv'){const b=billing(mo);const L=['利用者,通所,在宅,利用日数,送迎片道,単位数,金額(10割・減算前),金額(10割・減算後),負担上限,利用者負担,国保連への請求'];b.rows.forEach(r=>L.push([r.name,r.tsu,r.zai,r.use,r.trips,Math.round(r.units),r.share,r.shareG,r.cap,r.burden,r.claim].join(',')));L.push(['合計','','',b.T.days,b.T.trips,Math.round(b.T.units),b.totalBefore,b.total,'',b.burden,b.claim].join(','));
   dl('﻿'+L.join('\n'),`LICO_請求_${mo.y}年${mo.m}月.csv`,'text/csv');return}
  if(t.dataset.applyprice){const r=S.settings.region,l=S.settings.labor;if(r===''||!l){alert('地域区分と人件費割合を入れてください');return}S.settings.unitPrice=Math.round(10*(1+(r/100)*(l/100))*100)/100;ui();return}
  if(t.dataset.reflect){reflectAll(t.dataset.reflect);return}
@@ -809,6 +826,7 @@ document.addEventListener('change',e=>{const t=e.target,mo=S.months[S.mi];
  if(t.dataset.con){const c=S.settings.cat[t.dataset.con]=S.settings.cat[t.dataset.con]||{};c.on=t.checked;ui();return}
  if(t.dataset.cun){const c=S.settings.cat[t.dataset.cun]=S.settings.cat[t.dataset.cun]||{};c.units=+t.value||0;ui();return}
  if(t.dataset.cnt){S.counts[t.dataset.cnt]=+t.value||0;ui();return}
+ if(t.dataset.gz!==undefined){S.genzan[mo.y+'-'+mo.m]=Math.max(0,Math.min(100,+t.value||0));ui();return}
  if(t.dataset.cap!==undefined){S.settings.caps[t.dataset.cap]=+t.value||0;ui();return}
  if(t.dataset.an!==undefined){S.settings.adds[+t.dataset.an].name=t.value;ui();return}
  if(t.dataset.au!==undefined){S.settings.adds[+t.dataset.au].units=+t.value||0;ui();return}
