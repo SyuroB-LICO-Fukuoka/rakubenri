@@ -52,6 +52,16 @@ label.f{display:inline-flex;flex-direction:column;font-size:12px;color:var(--mut
  table.t th,table.t td{padding:4px 5px;font-size:12px}}
 body.mob header{padding:6px 8px;gap:6px}body.mob h1{font-size:14px}body.mob main{padding:8px 8px 50px}body.mob .card{padding:8px 8px}body.mob .tabs{display:flex;overflow-x:auto;width:100%;order:5}body.mob .tabs button{white-space:nowrap;padding:7px 10px}body.mob .cal{gap:3px}body.mob .cd{min-height:58px;padding:3px 4px;border-radius:7px}body.mob .cd .mini{display:none}body.mob .dn{font-size:12px}body.mob .dn small{display:none}body.mob .big{font-size:13px!important;margin:2px 0;line-height:1.2}body.mob .okd .big{font-size:18px!important}body.mob .ngd .big .pp{display:none}.hu{font-size:0}.hu::after{content:'h';font-size:11px}body.mob .cl{margin-top:8px;font-size:11px}body.mob .bn{font-size:17px}body.mob .legend .note{display:none}body.mob .cards{grid-template-columns:1fr 1fr}body.mob .kpi b{font-size:16px}body.mob .grid td.role{min-width:120px}body.mob .grid td.nm,body.mob .grid th.nm{min-width:110px}body.mob .lgc{padding:22px 18px}body.mob table.t th,body.mob table.t td{padding:4px 5px;font-size:12px}body.mob main{max-width:430px;margin:0 auto}body.mob header{max-width:430px;margin:0 auto}
 .qrb{text-align:center}.qrb svg{width:210px;height:210px}
+.sg-day{background:#24433a;color:#fff;font-weight:700;padding:6px 10px;border-radius:6px 6px 0 0}
+.sg-areas{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:12px;overflow-x:auto;padding-top:8px}
+table.sg{border-collapse:collapse;width:100%;align-self:start;table-layout:fixed}table.sg th,table.sg td{border:1px solid #c9c9c9;padding:3px 4px;text-align:center;height:30px;font-size:13px;overflow:hidden}
+table.sg col.c1{width:38%}table.sg .lb{text-align:left;background:#f0f3f2;font-size:11px}
+table.sg input,table.sg select{width:100%;border:none;background:transparent;font-size:13px;text-align:center;font-family:inherit;color:inherit;padding:0}
+table.sg td.y{background:#fff6d5}
+.sg0 .h{background:#cfe2f3}.sg1 .h{background:#d9ead3}.sg2 .h{background:#fce5cd}
+@media(max-width:700px){.sg-areas{grid-template-columns:1fr}}body.mob .sg-areas{grid-template-columns:1fr}
+tr.sgoff td{background:#eee;color:#888;text-decoration:line-through}
+@media print{body.sgprint>*:not(main),body.sgprint .noprint{display:none!important}body.sgprint{background:#fff}body.sgprint .sg-areas{overflow:visible;grid-template-columns:repeat(3,1fr)}body.sgprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
 </style></head><body>
 <header><h1>らくべんりー <small id="ver" style="font-size:11px;font-weight:400;opacity:.8"></small></h1>
 <button id="prev">◀</button><select id="msel"></select><button id="next">▶</button>
@@ -252,7 +262,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-05 03:10';
+const APP_VERSION='2026-12-11 12:30';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -304,7 +314,7 @@ function materializeAll(){if(!S.roster)return;
   const us=[];S.roster.users.forEach(r=>{if(!rActive(r,mo))return;let p=mo.users.find(x=>x.name===r.name)||{u:{},r:{},ex:{},exr:{}};p.name=r.name;p.group=r.group||'';p.start=r.start||'';p.ex=p.ex||{};p.exr=p.exr||{};
    for(let d=1;d<=days;d++){const v=(d in p.ex)?p.ex[d]:expU(r,mo,d);if(v)p.u[d]=v;else delete p.u[d];const rv=(d in p.exr)?p.exr[d]:expR(r,mo,d,v);if(rv)p.r[d]=rv;else delete p.r[d]}us.push(p)});mo.users=us})}
 function rosterChange(fn){capture();fn();materializeAll()}
-function renameAll(kind,oldn,newn){S.months.forEach(m=>(kind==='staff'?m.staff:m.users).forEach(p=>{if(p.name===oldn)p.name=newn}))}
+function renameAll(kind,oldn,newn){if(kind==='users'&&S.sogei)Object.values(S.sogei.week).forEach(w=>w.forEach(a=>a.rows.forEach(r=>{if(r.n===oldn)r.n=newn})));S.months.forEach(m=>(kind==='staff'?m.staff:m.users).forEach(p=>{if(p.name===oldn)p.name=newn}))}
 function initRoster(){if(S.roster){if(!S.rosterFix){['staff','users'].forEach(k=>S.roster[k].forEach(r=>{if(r.from&&r.to)r.to=''}));S.rosterFix=1}capture();materializeAll();return}
  const R={staff:[],users:[]};const mi=S.months;const last=mi.length-1;
  const seen={staff:{},users:{}};
@@ -375,11 +385,12 @@ function ui(){
  capture();materializeAll();
  const mo=S.months[S.mi];
  $('#msel').innerHTML=S.months.map((m,i)=>`<option value="${i}" ${i===S.mi?'selected':''}>${m.y}年${m.m}月</option>`).join('');
- const tabs=[['shift','① 職員シフトと人員配置'],['use','② 利用日・送迎'],['roster','③ 名簿と基本パターン'],['bill','④ 請求金額'],['set','⑤ 設定']];
- $('#tabs').innerHTML=tabs.map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('');
+ const tabs=[['shift','① 職員シフトと人員配置'],['use','② 利用日・送迎'],['sogei','🚐 送迎表'],['roster','③ 名簿と基本パターン'],['bill','④ 請求金額'],['set','⑤ 設定']];
+ const adm=rbAdmin();if(!adm&&(RB_LOCK.includes(S.tab)||S.tab==='staffing'))S.tab='sogei';rbButton();
+ $('#tabs').innerHTML=tabs.filter(([k])=>adm||!RB_LOCK.includes(k)).map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('');
  const ob=document.getElementById('limbar');if(ob)ob.remove();if(window.LIC&&window.LIC.pl.max&&mo.users.length>window.LIC.pl.max){const b=document.createElement('div');b.id='limbar';b.style.cssText='background:#fde2df;border-bottom:1px solid #e8a39a;padding:6px 14px;font-size:13px;text-align:center;color:#c0392b';b.textContent='利用者数（'+mo.users.length+'人）が、ご契約の上限（'+window.LIC.pl.max+'人）を超えています。上位のプランへの変更をお願いします。';document.body.prepend(b)}
  const m=$('#main');const sx=(document.querySelector('#shiftcard .scroll')||{}).scrollLeft||0,sy=scrollY;
- m.innerHTML=({shift:vShift,use:vUse,staffing:vStaffing,roster:vRoster,bill:vBill,set:vSet})[S.tab](mo);
+ m.innerHTML=({shift:vShift,use:vUse,sogei:vSogei,staffing:vStaffing,roster:vRoster,bill:vBill,set:vSet})[S.tab](mo);
  const sc=document.querySelector('#shiftcard .scroll');if(sc)sc.scrollLeft=sx;scrollTo(0,sy);
  save()}
 function head(mo,withTot){const days=dim(mo);let a='<tr><th class="nm">職種／区分</th><th class="nm" style="left:0">氏名</th>',b='<tr><th></th><th></th>';
@@ -417,6 +428,61 @@ function kpis(mo,ms){const s=S.settings;const A=s.ratio===7.5?ms.b:ms.a,lbl=s.ra
  <div class="kpi ${A.lack>0?'bad':'good'}"><small>月の不足時間</small><b>${A.lack>0?'あと '+A.lack+' 時間':'不足なし'}</b><small>週あたり ${A.wk}h／「9〜16」の人あと ${A.ppl}人</small></div>
  <div class="kpi ${ms.lackDays?'bad':'good'}"><small>人員が足りない営業日</small><b>${ms.lackDays} 日 / ${ms.open}日</b><small>日ごとの不足時間の合計 ${ms.lackSum}h</small></div>
  <div class="kpi ${ms.hasFT?'good':'bad'}"><small>常勤（1日8h）の職員</small><b>${ms.hasFT?'いる':'いない'}</b><small>基準では1人以上が常勤</small></div></div>`}
+// ---------- 送迎表（今日の送迎・いつもの送迎） ----------
+function sgData(){if(!S.sogei){S.sogei={areas:['エリア1','エリア2','エリア3'],week:{}};for(let w=1;w<=5;w++)S.sogei.week[w]=[0,1,2].map(()=>({dep:['',''],drv:['',''],rows:[]}))}return S.sogei}
+function sgToday(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+function sgStatus(mo,d,name){if(!mo)return{t:'',off:false};const u=mo.users.find(x=>x.name===name);if(isClosed(mo,d))return{t:'休所日',off:true};const v=u?u.u[d]:'';
+ if(v!=='通所')return{t:v==='在宅'?'在宅':'休み',off:true};const r=u.r[d];
+ return r==='往復'?{t:'○ 往復',off:false}:r==='迎えのみ'?{t:'迎えだけ',off:false}:r==='送りのみ'?{t:'送りだけ',off:false}:{t:'送迎なし',off:true}}
+function sgHM(t){return t?esc(t.replace(/^0/,'')):''}
+function sgNorm(v){const x=String(v||'').normalize('NFKC').trim().replace(/時/,':').replace(/分/,'');const m=x.match(/^(\d{1,2}):?(\d{2})$/)||x.match(/^(\d{1,2}):?$/);if(!m||+m[1]>23||+(m[2]||0)>59)return x;return String(+m[1]).padStart(2,'0')+':'+(m[2]||'00')}
+function vSogei(){const G=sgData(),WDJ='日月火水木金土';const ds=window.__sgDate||sgToday();const[y,m,d]=ds.split('-').map(Number);const w=new Date(y,m-1,d).getDay();const mo=S.months.find(x=>x.y===y&&x.m===m)||null;
+ let h=`<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:19px">今日の送迎</b><input type="date" class="i" style="width:160px;background:#fff6d5;font-size:15px" data-sgdate="1" value="${ds}"><b style="font-size:16px">${m}月${d}日（${WDJ[w]}）</b><span style="flex:1"></span><button class="noprint" data-sgprint="1">印刷する</button></div>`;
+ if(!mo)h+=`<p class="warn">この月の利用日がまだありません。上の「▶」で月を作るか、かべなしから取り込んでください。</p>`;
+ const days=(w>=1&&w<=5)?G.week[w]:null;const listed=new Set();
+ if(!days)h+=`<p class="warn">土曜・日曜は「いつもの送迎」がありません。</p>`;
+ else{h+='<div class="sg-areas">';days.forEach((a,k)=>{h+=`<table class="sg sg${k}"><colgroup><col class="c1"><col><col><col></colgroup><tr><th class="h" colspan="4">${esc(G.areas[k])}</th></tr><tr><td class="lb">LICO出発⇒</td><td>${a.dep[0]?'朝 '+sgHM(a.dep[0]):''}</td><td>${a.dep[1]?'夕 '+sgHM(a.dep[1]):''}</td><td></td></tr><tr><td class="lb">ドライバー⇒</td><td>${esc(a.drv[0])}</td><td>${esc(a.drv[1])}</td><td></td></tr><tr><th class="h">利用者名</th><th class="h">朝 到着</th><th class="h">夕 到着</th><th class="h">今日</th></tr>`;
+   const rows=a.rows.filter(r=>r.n);rows.forEach(r=>{listed.add(r.n);const s=sgStatus(mo,d,r.n);h+=`<tr class="${s.off?'sgoff':''}"><td><b>${esc(r.n)}</b></td><td>${sgHM(r.am)}</td><td>${sgHM(r.pm)}</td><td>${s.t}</td></tr>`});
+   for(let i=rows.length;i<6;i++)h+='<tr><td></td><td></td><td></td><td></td></tr>';h+='</table>'});h+='</div>'}
+ const rest=mo&&!isClosed(mo,d)?mo.users.filter(u=>u.u[d]==='通所'&&u.r[d]&&u.r[d]!=='なし'&&!listed.has(u.name)):[];
+ if(rest.length)h+=`<p style="background:#fdecea;border-radius:8px;padding:8px 10px;margin-bottom:0"><b>送迎があるのに、下の表に入っていない人：</b>${rest.map(u=>esc(u.name)+'（'+sgStatus(mo,d,u.name).t+'）').join('、')}</p>`;
+ h+='</div>';
+ h+=`<div class="card noprint"><b style="font-size:17px">いつもの送迎（配車）　月曜〜金曜</b><p class="note">黄色の所に書きます。ここが「今日の送迎」のもとになります。休みや「迎えだけ」は、②利用日・送迎の内容が自動で出ます。</p><p>エリア名（車）：${G.areas.map((x,k)=>`<input class="i" style="width:230px;margin:0 6px 4px 0" data-sgarea="${k}" value="${esc(x)}">`).join('')}</p>`;
+ const names=[...new Set([...(S.roster?S.roster.users.map(r=>r.name):[]),...(mo?mo.users.map(u=>u.name):[])])];
+ for(let wd=1;wd<=5;wd++){h+=`<div class="sg-day" style="margin-top:12px">${WDJ[wd]}曜日</div><div class="sg-areas">`;
+  G.week[wd].forEach((a,k)=>{const id=wd+'|'+k;h+=`<table class="sg sg${k}"><colgroup><col class="c1"><col><col></colgroup><tr><th class="h" colspan="3">${esc(G.areas[k])}</th></tr><tr><td class="lb">LICO出発⇒</td>${[0,1].map(j=>`<td class="y"><input data-sg="${id}|dep|${j}" value="${sgHM(a.dep[j])}" placeholder="${j?'夕':'朝'}"></td>`).join('')}</tr><tr><td class="lb">ドライバー⇒</td>${[0,1].map(j=>`<td class="y"><input data-sg="${id}|drv|${j}" value="${esc(a.drv[j])}" placeholder="${j?'夕':'朝'}"></td>`).join('')}</tr><tr><th class="h">利用者名</th><th class="h">朝 到着時間</th><th class="h">夕 到着時間</th></tr>`;
+   const n=Math.max(4,a.rows.length+1);for(let i=0;i<n;i++){const r=a.rows[i]||{n:'',am:'',pm:''};const opts=r.n&&!names.includes(r.n)?[r.n,...names]:names;
+    h+=`<tr><td class="y"><select data-sg="${id}|n|${i}"><option value=""></option>${opts.map(x=>`<option ${x===r.n?'selected':''}>${esc(x)}</option>`).join('')}</select></td><td class="y"><input data-sg="${id}|am|${i}" value="${sgHM(r.am)}"></td><td class="y"><input data-sg="${id}|pm|${i}" value="${sgHM(r.pm)}"></td></tr>`}
+   h+='</table>'});h+='</div>';
+  if(wd>1)h+=''}
+ h+=`<p><button data-sgcopy="1">月曜日の内容を、火〜金にコピーする</button></p></div>`;
+ return h}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+ if(t.dataset.sgdate){window.__sgDate=t.value||'';ui();return}
+ if(t.dataset.sgarea!==undefined){sgData().areas[+t.dataset.sgarea]=t.value;ui();return}
+ if(t.dataset.sg){const[wd,k,f,i]=t.dataset.sg.split('|');const a=sgData().week[wd][+k];
+  const tm=f==='dep'||f==='am'||f==='pm';const v=tm?sgNorm(t.value):t.value;if(tm)t.value=sgHM(v);
+  if(f==='dep'||f==='drv')a[f][+i]=v;else{while(a.rows.length<=+i)a.rows.push({n:'',am:'',pm:''});a.rows[+i][f]=v}
+  if(f==='n')ui();else save()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.dataset)return;
+ if(t.dataset.sgprint){document.body.classList.add('sgprint');window.print();setTimeout(()=>document.body.classList.remove('sgprint'),500);return}
+ if(t.dataset.sgcopy){const G=sgData();const has=[2,3,4,5].some(w=>G.week[w].some(a=>a.rows.some(r=>r.n)));if(has&&!confirm('火〜金の内容は、月曜日の内容に置きかわります。よいですか？'))return;for(let w=2;w<=5;w++)G.week[w]=JSON.parse(JSON.stringify(G.week[1]));ui()}});
+// ---------- 管理者だけが見る画面（職員シフト・請求金額・設定） ----------
+const RB_LOCK=['shift','bill','set'];
+function rbAdmin(){if(!S.adminHash)return true;try{return sessionStorage.getItem('rb_admin')===S.adminHash}catch(e){return !!window.__rbAdm}}
+async function rbHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rakubenri:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function rbEnter(h){window.__rbAdm=!!h;try{if(h)sessionStorage.setItem('rb_admin',h);else sessionStorage.removeItem('rb_admin')}catch(e){}}
+function rbButton(){let b=document.getElementById('rbadm');if(!b){b=document.createElement('button');b.id='rbadm';b.style.cssText='border:2px solid #24433a;font-weight:700';const t=document.getElementById('tabs');t.parentNode.insertBefore(b,t.nextSibling)}
+ ['imp','reset'].forEach(id=>{const x=document.getElementById(id);if(x)x.style.display=rbAdmin()?'':'none'});
+ b.textContent=!S.adminHash?'🔑 管理者パスワードを決める':rbAdmin()?'🔓 管理者を終了する':'🔒 管理者として開く';
+ b.onclick=()=>{if(S.adminHash&&rbAdmin()){rbEnter('');ui()}else rbDialog(!S.adminHash)}}
+function rbDialog(isNew){const old=document.getElementById('rbdlg');if(old)old.remove();const d=document.createElement('div');d.id='rbdlg';d.style.cssText='position:fixed;inset:0;z-index:200;background:#0007;display:flex;align-items:center;justify-content:center';
+ d.innerHTML=`<form class="card" style="width:min(340px,92vw);margin:0"><b>${isNew?'管理者パスワードを決める':'管理者パスワードを入力'}</b><p class="note">${isNew?'決めると、「職員シフトと人員配置」「請求金額」「設定」は、パスワードを知っている人だけが開けます。忘れないように控えてください。':'職員シフト・請求金額・設定を開きます。'}</p><input type="password" class="i" id="rbp1" style="width:100%;margin-bottom:8px;font-size:16px" placeholder="パスワード（4文字以上）" autocomplete="off">${isNew?'<input type="password" class="i" id="rbp2" style="width:100%;margin-bottom:8px;font-size:16px" placeholder="もう一度" autocomplete="off">':''}<p class="warn" id="rberr" style="margin:0 0 8px"></p><button type="submit">${isNew?'決める':'開く'}</button> <button type="button" id="rbcan">やめる</button></form>`;
+ document.body.appendChild(d);d.addEventListener('click',e=>e.stopPropagation());d.querySelector('#rbcan').onclick=()=>d.remove();d.querySelector('#rbp1').focus();
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const p=d.querySelector('#rbp1').value,er=d.querySelector('#rberr');
+  if(isNew){if(p.length<4){er.textContent='4文字以上にしてください';return}if(p!==d.querySelector('#rbp2').value){er.textContent='2つの入力が違います';return}}
+  const h=await rbHash(p);if(!isNew&&h!==S.adminHash){er.textContent='パスワードが違います';return}
+  if(isNew)S.adminHash=h;rbEnter(h);d.remove();ui()}}
 function vStaffing(mo){const days=dim(mo),ms=monthStats(mo),s=S.settings;
  const A=s.ratio===7.5?ms.b:ms.a,lbl=s.ratio===7.5?'7.5:1':'10:1';
  const bad=ms.lackDays>0||!A.ok;
