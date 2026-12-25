@@ -262,7 +262,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-26 03:00';
+const APP_VERSION='2026-12-26 03:30';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -382,10 +382,11 @@ function billing(mo){
  return{rows,T,kz,kzr,totalUnits,total,totalBefore,gz,op,burden,claim:Math.floor(total*op/100)-burden}}
 // ---------- UI ----------
 function ui(){
+ if(S.tab==='roster'){S.tab='use';(window.__rbOpen=window.__rbOpen||{}).users=true}
  capture();materializeAll();
  const mo=S.months[S.mi];
  $('#msel').innerHTML=S.months.map((m,i)=>`<option value="${i}" ${i===S.mi?'selected':''}>${m.y}年${m.m}月</option>`).join('');
- const tabs=[['shift','① 職員シフトと人員配置'],['use','② 利用日・送迎'],['sogei','🚐 送迎表'],...(S.tab==='roster'?[['roster','名簿と基本パターン（取り込み用）']]:[]),['bill','④ 請求金額'],['set','⑤ 設定']];
+ const tabs=[['shift','① 職員シフトと人員配置'],['use','② 利用日・送迎・利用者さん'],['sogei','🚐 送迎表'],['bill','③ 請求金額'],['set','④ 設定']];
  const adm=rbAdmin();if(!adm&&(RB_LOCK.includes(S.tab)||S.tab==='staffing'))S.tab='sogei';rbButton();
  $('#tabs').innerHTML=tabs.filter(([k])=>adm||!RB_LOCK.includes(k)).map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('');
  const ob=document.getElementById('limbar');if(ob)ob.remove();if(window.LIC&&window.LIC.pl.max&&mo.users.length>window.LIC.pl.max){const b=document.createElement('div');b.id='limbar';b.style.cssText='background:#fde2df;border-bottom:1px solid #e8a39a;padding:6px 14px;font-size:13px;text-align:center;color:#c0392b';b.textContent='利用者数（'+mo.users.length+'人）が、ご契約の上限（'+window.LIC.pl.max+'人）を超えています。上位のプランへの変更をお願いします。';document.body.prepend(b)}
@@ -397,7 +398,12 @@ function head(mo,withTot){const days=dim(mo);let a='<tr><th class="nm">職種／
  for(let d=1;d<=days;d++){const w=wdOf(mo,d);const hol=mo.holiday.includes(d);const c=isClosed(mo,d)?'closed ':'';const col=(hol||w===0)?'sun':w===6?'sat':'';
   a+=`<th class="${c}${col}">${d}</th>`;b+=`<th class="${c}${col}">${hol?'祝':WD[w]}</th>`}
  return a+'</tr>'+b+'</tr>'}
-function vShift(mo){return vStaffing(mo)+vShiftGrid(mo)}
+function rbParts(mo){const f=vRoster(mo);const iu=f.lastIndexOf('<div class="card scroll"><b>利用者さん</b>');const is=f.indexOf('<div class="card scroll"><b>職員</b>');return {staff:f.slice(is,iu),users:f.slice(iu)}}
+function rbBox(kind,mo){if(!rbAdmin())return '';const p=rbParts(mo);const op=(window.__rbOpen&&window.__rbOpen[kind])?' open':'';const st='style="border:1px solid var(--line);border-radius:10px;background:#fff;margin:12px 0;padding:10px 14px"';
+ if(kind==='users')return `<details data-rb="users"${op} ${st}><summary style="cursor:pointer;font-weight:700;font-size:16px">👥 利用者さんの追加・変更　／　かべなしの取り込み</summary><p class="note">新しく入った人・辞めた人、いつもの曜日のパターンは、ここで直します（毎月、自動で入ります）。いつもと違う日だけ、上の表のマスで直します。</p>${kbCard(mo)}${p.users}</details>`;
+ return `<details data-rb="staff"${op} ${st}><summary style="cursor:pointer;font-weight:700;font-size:16px">👥 職員の追加・変更</summary><p class="note">職員が増えた・減ったときは、ここで直します（毎月、自動で入ります）。いつもと違う日だけ、上の表で直します。</p>${p.staff}</details>`}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rb){(window.__rbOpen=window.__rbOpen||{})[t.dataset.rb]=t.open}},true);
+function vShift(mo){return vStaffing(mo)+vShiftGrid(mo)+rbBox('staff',mo)}
 function vShiftGrid(mo){const days=dim(mo);
  let h=`<div class="card" id="shiftcard"><b>職員シフト</b>　<span class="note">セルをクリックして選ぶと、上のカレンダーがすぐ変わります。緑＝出勤、灰＝休み。サービス管理責任者は人員配置に入りません。</span><div class="scroll" style="margin-top:8px"><table class="grid">${head(mo)}`;
  mo.staff.forEach((p,i)=>{h+=`<tr><td class="role nm"><input class="n" data-role="${i}" value="${esc(p.role||'')}" placeholder="職種"></td><td class="nm"><input class="n" data-name="${i}" value="${esc(p.name)}"></td>`;
@@ -419,7 +425,7 @@ function vUse(mo){const days=dim(mo);
  h+=`</tr><tr class="sum"><th class="nm" colspan="2">利用人数</th>`;for(let d=1;d<=days;d++)h+=`<td class="${isClosed(mo,d)?'closed':''}">${isClosed(mo,d)?'':dayStats(mo,d).users}</td>`;
  h+=`</tr><tr class="sum"><th class="nm" colspan="2">🚐 迎え／送り（人）</th>`;for(let d=1;d<=days;d++){const rr=u=>u.u[d]==='通所'?(u.r[d]||'往復'):'';const a=mo.users.filter(u=>['往復','迎えのみ'].includes(rr(u))).length,b=mo.users.filter(u=>['往復','送りのみ'].includes(rr(u))).length;h+=`<td class="${isClosed(mo,d)?'closed':''}">${isClosed(mo,d)?'':a+'/'+b}</td>`}
  h+=`</tr></table><p><button data-add="u">＋利用者さんを追加</button>　<button data-bulk="u">一括入力</button>　<button id="csvin">CSVを取り込む</button>　<button id="csvt">CSVのひな形を保存</button></p><input type="file" id="csvf" accept=".csv" hidden></div>`;
- return h}
+ return h+rbBox('users',mo)}
 function kpis(mo,ms){const s=S.settings;const A=s.ratio===7.5?ms.b:ms.a,lbl=s.ratio===7.5?'7.5:1':'10:1';
  return `<div class="cards"><div class="kpi ${A.ok?'good':'bad'}"><small>常勤換算（${lbl}・今の区分）</small><b>${fl2(ms.fte)}人 / 必要 ${f2(A.req)}人</b><small>${A.ok?'基準を満たしています':'足りません（あと'+A.lack+'時間）'}</small></div>
  <div class="kpi ${A.lack>0?'bad':'good'}"><small>月の不足時間</small><b>${A.lack>0?'あと '+A.lack+' 時間':'不足なし'}</b><small>週あたり ${A.wk}h／「9〜16」の人あと ${A.ppl}人</small></div>
@@ -470,7 +476,7 @@ function kbStaffHtml(){
  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
  const ro=(h,keepFirst)=>{const d=new DOMParser().parseFromString('<div id="r">'+h+'</div>','text/html');const r=d.getElementById('r');
   r.querySelectorAll('input,select').forEach(i=>{const s=d.createElement('span');s.textContent=(i.tagName==='SELECT'?(i.options[i.selectedIndex]||{}).textContent:i.value)||'';i.replaceWith(s)});
-  r.querySelectorAll('button').forEach(b=>b.remove());r.querySelectorAll('[data-kind]').forEach(td=>td.removeAttribute('data-kind'));return r};
+  r.querySelectorAll('details').forEach(x=>x.remove());r.querySelectorAll('button').forEach(b=>b.remove());r.querySelectorAll('[data-kind]').forEach(td=>td.removeAttribute('data-kind'));return r};
  const today=new Date();const pad=n=>String(n).padStart(2,'0');const iso0=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
  const tk=today.getFullYear()+'-'+(today.getMonth()+1);
  const ms=S.months.filter(mo=>mo.users.some(u=>Object.keys(u.u).length)||(mo.y+'-'+mo.m)===tk);
@@ -805,7 +811,7 @@ try{if(window.opener&&window.opener!==window)window.opener.postMessage({type:'li
 function kbReceive(d){const i=S.months.findIndex(m=>m.y===d.y&&m.m===d.m);
  if(i<0)window.__kbMsg='<p class="warn">かべなしの月（'+d.y+'年'+d.m+'月）が、らくべんりーにありません。</p>';
  else{S.mi=i;window.__kbMsg='<p><b>かべなしから受け取りました</b>（'+d.y+'年'+d.m+'月）。下で内容を確認して、「取り込む」を押してください。</p>'}
- S.tab='roster';ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);set('kb_pt',d.prev);set('kb_tt',d.transport);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
+ S.tab='use';(window.__rbOpen=window.__rbOpen||{}).users=true;ui();const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||''};set('kb_rt',d.roster);set('kb_ut',d.usage);set('kb_st',d.staff);set('kb_pt',d.prev);set('kb_tt',d.transport);kbPreview();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'})}
 // ---------- 拡張機能「かべなし → らくべんりー」から届いたとき（2026-12-05） ----------
 window.__kbExt={state:'',data:null,msg:'',dismissed:false,autoDone:false};
 const kbFile=location.protocol==='file:';const kbTO=kbFile?'*':location.origin;
@@ -841,7 +847,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
  if(t.id==='kbx_go'){const X=window.__kbExt;const d=X&&X.data;if(d){X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();kbReceive(d)}return}
  if(t.id==='kbx_later'||t.id==='kbx_close'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();return}
  if(t.id==='kbx_retry'||t.id==='kb_refresh'||t.id==='kbup'){kbUpdate();return}
- if(t.id==='kbx_manual'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();S.tab='roster';ui();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'});return}});
+ if(t.id==='kbx_manual'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();S.tab='use';(window.__rbOpen=window.__rbOpen||{}).users=true;ui();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'});return}});
 // 画面上の「かべなしを更新」ボタン（2026-12-25）：押すと拡張機能に「いま集め直して」と頼む。4秒たっても返事がなければ、拡張機能が無いと案内する
 function kbUpdate(){const X=window.__kbExt;if(!X)return;X.dismissed=false;X.autoDone=false;X.state='';X.msg='';clearTimeout(X.tmo);
  window.postMessage({source:'lico-app',cmd:'refresh'},kbTO);
