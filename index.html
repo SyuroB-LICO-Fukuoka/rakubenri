@@ -64,7 +64,7 @@ tr.sgoff td{background:#eee;color:#888;text-decoration:line-through}
 @media print{body.sgprint>*:not(main),body.sgprint .noprint{display:none!important}body.sgprint{background:#fff}body.sgprint .sg-areas{overflow:visible;grid-template-columns:repeat(3,1fr)}body.sgprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
 </style></head><body>
 <header><h1>らくべんりー <small id="ver" style="font-size:11px;font-weight:400;opacity:.8"></small></h1>
-<button id="prev">◀</button><select id="msel"></select><button id="next">▶</button>
+<button id="prev">◀</button><select id="msel"></select><button id="next">▶</button><button id="kbup" style="background:#2e8b6a;color:#fff;border-color:#2e8b6a;font-weight:700">🔄 かべなしを更新</button><small id="kbts" style="font-size:11px;opacity:.85"></small>
 <span class="tabs" id="tabs"></span><span style="flex:1"></span>
 <button id="exp">バックアップ保存</button><button id="abpick">自動バックアップ先を選ぶ</button><button id="imp">読み込み</button><button id="mobt">📱 スマホ表示</button><button id="qrb">QRコード</button><button id="logout">ログアウト</button><button id="reset">最初の状態に戻す</button><input type="file" id="file" accept=".json" hidden></header>
 <main id="main"></main><div class="pop" id="pop"></div><div id="qrm" style="display:none;position:fixed;inset:0;z-index:80;background:#0006;align-items:center;justify-content:center"><div class="card qrb" style="max-width:320px"><b>スマホで読み取り</b><p class="note">カメラで読み取ると、スマホで開きます。<br>最初にログインIDとパスワードを決めてください。</p><svg xmlns="http://www.w3.org/2000/svg" width="222" height="222" class="segno"><path transform="scale(6)" class="qrline" stroke="#1f5f48" d="M2 2.5h7m1 0h3m1 0h1m3 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h5m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m6 0h3m2 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h3m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m4 0h1m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m2 0h5m3 0h2m-25 1h1m1 0h2m1 0h3m2 0h2m2 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m2 0h1m1 0h6m1 0h6m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h5m1 0h2m1 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-30 1h2m3 0h2m2 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m1 0h1m-29 1h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m2 0h2m1 0h1m-32 1h2m1 0h1m4 0h1m1 0h5m5 0h2m2 0h1m2 0h1m1 0h1m1 0h1m-32 1h2m1 0h2m1 0h2m1 0h2m1 0h2m3 0h1m1 0h2m5 0h2m2 0h1m-30 1h3m1 0h1m2 0h4m2 0h2m5 0h6m1 0h1m1 0h1m-31 1h2m4 0h1m6 0h1m4 0h1m1 0h7m1 0h3m-30 1h1m1 0h1m4 0h2m3 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h2m2 0h1m-32 1h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m5 0h2m1 0h2m-32 1h2m1 0h1m8 0h2m3 0h3m2 0h5m1 0h1m3 0h1m-31 1h1m3 0h1m5 0h3m1 0h1m4 0h2m6 0h4m-33 1h1m2 0h1m1 0h1m3 0h2m2 0h1m1 0h2m3 0h1m2 0h1m2 0h2m1 0h1m2 0h1m-31 1h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h4m1 0h3m1 0h7m-32 1h1m1 0h2m2 0h2m2 0h5m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-32 1h1m1 0h2m2 0h2m1 0h3m1 0h1m3 0h1m1 0h1m2 0h1m1 0h5m-21 1h1m4 0h4m2 0h1m1 0h1m2 0h1m3 0h2m-30 1h7m1 0h2m2 0h2m3 0h5m1 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h3m3 0h3m1 0h4m3 0h3m-31 1h1m1 0h3m1 0h1m2 0h1m2 0h7m1 0h1m2 0h6m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h5m3 0h1m3 0h3m1 0h2m-31 1h1m5 0h1m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m-33 1h7m1 0h2m1 0h3m2 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1"/></svg>
@@ -262,7 +262,7 @@ function exportShiftImage(){const mo=S.months[S.mi];const cv=buildShiftImage(mo)
 
 // ---------- 複数タブの同期（古いタブが新しいデータを上書きしないように） ----------
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.months)return;if(S&&S._ts&&n._ts&&n._ts<=S._ts)return;S=n;try{ui()}catch(x){}}catch(x){}});
-const APP_VERSION='2026-12-11 13:22';
+const APP_VERSION='2026-12-25 11:00';
 // ---------- スマホ表示 / PC表示の切り替え ----------
 function applyMode(mob,keep){const vv=document.getElementById('ver');if(vv)vv.textContent='版 '+APP_VERSION;
  document.body.classList.toggle('mob',mob);
@@ -675,6 +675,7 @@ function kbPutUsage(mo,U,opt,skip,cnt){
 function kbApply(){const o=kbPlan();if(o.errs.length){kbPreview();return}
  const mo=o.mo;const log=[];const cap=window.LIC&&window.LIC.pl&&window.LIC.pl.max;
  try{abRun()}catch(e){}
+ S.settings=S.settings||{};S.settings.kbLast=Date.now();
  // 1) 名簿（追加・開始日・終了日）＋曜日パターン
  let npat=0;
  rosterChange(()=>{
@@ -756,6 +757,7 @@ function kbExtBanner(){const X=window.__kbExt;if(!X||!X.state)return;
  bar.dataset.sig=sig;
  const st='padding:10px 14px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px solid ';
  const btn='font-size:14px;padding:6px 14px;border-radius:8px;border:1px solid #2e8b6a;cursor:pointer;';
+ if(X.state==='noext'){bar.style.cssText=st+'#c9a400;background:#fff3cd;color:#5a4500';bar.innerHTML='<span>自動で集める拡張機能「かべなし → らくべんりー」が見つかりません（Chromeで、らくべんりーの公式ページを開いているときだけ動きます）。かべなしの表を貼り付けて取り込むこともできます。</span><button id="kbx_manual" style="'+btn+'background:#2e8b6a;color:#fff">貼り付けて取り込む画面を開く</button><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
  if(X.state==='collecting'){bar.style.cssText=st+'#7fa3d6;background:#eaf1fb;color:#27408b';bar.innerHTML='<span>'+esc(X.msg||'かべなしから最新を集めています…')+'</span>';return}
  if(X.state==='login'){bar.style.cssText=st+'#c9a400;background:#fff3cd;color:#5a4500';bar.innerHTML='<span>'+esc(X.msg||'かべなしクラウドにログインしてください。')+'</span><button id="kbx_retry" style="'+btn+'background:#fff;color:#2e8b6a">もう一度集める</button><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
  if(X.state==='error'){bar.style.cssText=st+'#c33;background:#fde8e8;color:#a02020';bar.innerHTML='<span>かべなしから集められませんでした：'+esc(X.msg||'')+'</span><button id="kbx_retry" style="'+btn+'background:#fff;color:#2e8b6a">もう一度集める</button><button id="kbx_close" style="'+btn+'background:#fff;color:#555;border-color:#aaa">閉じる</button>';return}
@@ -768,7 +770,16 @@ function kbExtCard(){return '<p><label><input type="checkbox" id="kb_auto" '+((S
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
  if(t.id==='kbx_go'){const X=window.__kbExt;const d=X&&X.data;if(d){X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();kbReceive(d)}return}
  if(t.id==='kbx_later'||t.id==='kbx_close'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();return}
- if(t.id==='kbx_retry'||t.id==='kb_refresh'){window.postMessage({source:'lico-app',cmd:'refresh'},location.origin);return}});
+ if(t.id==='kbx_retry'||t.id==='kb_refresh'||t.id==='kbup'){kbUpdate();return}
+ if(t.id==='kbx_manual'){const X=window.__kbExt;if(X)X.dismissed=true;const b=document.getElementById('kbextbar');if(b)b.remove();S.tab='roster';ui();const c=document.getElementById('kbcard');if(c)c.scrollIntoView({block:'start'});return}});
+// 画面上の「かべなしを更新」ボタン（2026-12-25）：押すと拡張機能に「いま集め直して」と頼む。4秒たっても返事がなければ、拡張機能が無いと案内する
+function kbUpdate(){const X=window.__kbExt;if(!X)return;X.dismissed=false;X.autoDone=false;X.state='';X.msg='';clearTimeout(X.tmo);
+ window.postMessage({source:'lico-app',cmd:'refresh'},location.origin);
+ X.tmo=setTimeout(()=>{if(!X.state){X.state='noext';X.dismissed=false;kbExtBanner()}},4000);kbUpBtn()}
+function kbUpBtn(){const b=document.getElementById('kbup'),X=window.__kbExt;if(!b||!X)return;
+ b.disabled=X.state==='collecting';b.textContent=X.state==='collecting'?'⏳ 集めています…':'🔄 かべなしを更新';
+ const ts=document.getElementById('kbts');if(ts){const t=S&&S.settings&&S.settings.kbLast;ts.textContent=t?'最終の取り込み '+kbExtTime(t):'まだ取り込んでいません'}}
+setInterval(()=>{try{kbUpBtn()}catch(e){}},700);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='kb_auto'){S.settings=S.settings||{};S.settings.kbAuto=!!t.checked;save()}});
 // 自動バックアップ（IndexedDB の世代保管＋選んだファイルへの自動保存）
 function abOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('lico_ab',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
